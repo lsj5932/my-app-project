@@ -1,43 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'utils/constants.dart';
+import 'screens/home_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const TreeWinsApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class TreeWinsApp extends StatelessWidget {
+  const TreeWinsApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: AppConstants.appTitle,
+      title: 'TreeWins',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4CAF50),
+          brightness: Brightness.light,
+        ),
         useMaterial3: true,
-      ),
-      home: const HomeScreen(),
-    );
-  }
-}
+        appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(AppConstants.appTitle),
-      ),
-      body: const Center(
-        child: Text(
-          'Victory Today 앱이 준비되었습니다!',
-          style: TextStyle(fontSize: 18),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
         ),
       ),
+      home: const HomeScreen(),
     );
   }
 }

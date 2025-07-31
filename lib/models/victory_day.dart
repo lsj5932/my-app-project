@@ -1,31 +1,36 @@
 import 'todo_item.dart';
 
 class VictoryDay {
-  final String date;
   final List<TodoItem> todos;
   final String? note;
+  final DateTime date;
 
-  VictoryDay({required this.date, required this.todos, this.note});
+  VictoryDay({required this.todos, this.note, required this.date});
+
+  VictoryDay.empty({required this.date}) : todos = [], note = null;
 
   int get completedCount => todos.where((todo) => todo.done).length;
 
   String get statusIcon {
-    if (completedCount == 3) return '🔥';
+    if (todos.isEmpty) return '';
+    if (completedCount == todos.length) return '🔥';
     if (completedCount > 0) return '⭐️';
     return '';
   }
 
-  Map<String, dynamic> toJson() => {
-    'date': date,
-    'todos': todos.map((todo) => todo.toJson()).toList(),
-    'note': note,
-  };
+  Map<String, dynamic> toJson() {
+    return {'todos': todos.map((todo) => todo.toJson()).toList(), 'note': note};
+  }
 
-  factory VictoryDay.fromJson(Map<String, dynamic> json) => VictoryDay(
-    date: json['date'],
-    todos: (json['todos'] as List)
-        .map((todoJson) => TodoItem.fromJson(todoJson))
-        .toList(),
-    note: json['note'],
-  );
+  factory VictoryDay.fromJson(Map<String, dynamic> json, DateTime date) {
+    return VictoryDay(
+      todos:
+          (json['todos'] as List<dynamic>?)
+              ?.map((todo) => TodoItem.fromJson(todo))
+              .toList() ??
+          [],
+      note: json['note'],
+      date: date,
+    );
+  }
 }
