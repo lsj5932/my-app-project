@@ -30,11 +30,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('승리 캘린더'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.grey.shade50,
       body: Column(
         children: [
           _buildCalendarHeader(),

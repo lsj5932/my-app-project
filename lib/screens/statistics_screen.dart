@@ -32,11 +32,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('통계'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.grey.shade50,
       body: RefreshIndicator(
         onRefresh: _loadData,
         child: SingleChildScrollView(

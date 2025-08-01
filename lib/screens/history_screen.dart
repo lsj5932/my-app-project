@@ -29,11 +29,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('승리 기록'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.grey.shade50,
       body: _victoryDays.isEmpty ? _buildEmptyState() : _buildHistoryList(),
     );
   }

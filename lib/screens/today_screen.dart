@@ -111,57 +111,62 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('threewins'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.grey.shade50,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (_todayData != null && _todayData!.todos.isNotEmpty)
-              Card(
-                elevation: 2,
-                color: Colors.green.shade50,
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(24.0),
                   child: Column(
                     children: [
-                      Center(
-                        child: Text(
-                          '오늘의 달성 상태',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.green.shade700,
-                              ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
                       Text(
                         _todayData!.statusIcon,
-                        style: const TextStyle(fontSize: 32),
+                        style: const TextStyle(fontSize: 48),
                       ),
-                      const SizedBox(height: 8),
+
                       Text(
                         '${_todayData!.completedCount}/${_todayData!.todos.length} 완료',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.green.shade700,
+                        style: TextStyle(
+                          fontSize: 18,
                           fontWeight: FontWeight.w500,
+                          color: Colors.green.shade700,
                         ),
                       ),
                       if (_todayData!.completedCount ==
                               _todayData!.todos.length &&
                           _todayData!.todos.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
+                        Container(
+                          margin: const EdgeInsets.only(top: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade100,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
                           child: Text(
                             '🎉 모든 목표를 달성했습니다!',
                             style: TextStyle(
                               color: Colors.green.shade700,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -170,11 +175,22 @@ class _TodayScreenState extends State<TodayScreen> {
                 ),
               ),
             if (_todayData != null && _todayData!.todos.isNotEmpty)
-              const SizedBox(height: 16),
-            Card(
-              elevation: 2,
+              const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(24.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -183,25 +199,56 @@ class _TodayScreenState extends State<TodayScreen> {
                       Column(
                         children: [
                           Center(
-                            child: Text(
-                              '오늘의 목표를 입력해 주세요',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: Colors.grey.shade600),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.flag_outlined,
+                                  size: 48,
+                                  color: Colors.grey.shade400,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  '오늘의 목표를 입력해 주세요',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '작은 목표들을 설정하고 달성해보세요',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
                           Center(
                             child: ElevatedButton.icon(
                               onPressed: _startInputMode,
-                              icon: const Icon(Icons.add),
-                              label: const Text('목표 입력하기'),
+                              icon: const Icon(Icons.add, size: 20),
+                              label: const Text(
+                                '목표 입력하기',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Theme.of(context).primaryColor,
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 12,
+                                  horizontal: 32,
+                                  vertical: 16,
                                 ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 0,
                               ),
                             ),
                           ),
@@ -215,19 +262,41 @@ class _TodayScreenState extends State<TodayScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '오늘의 목표',
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.flag,
+                                    color: Theme.of(context).primaryColor,
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '오늘의 목표',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ],
                               ),
                               if (_isInputMode)
                                 TextButton(
                                   onPressed: _saveAndExitInputMode,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).primaryColor,
+                                    textStyle: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
                                   child: const Text('저장'),
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 20),
                           ...List.generate(3, (index) {
                             // 각 필드에 대해 컨트롤러가 없으면 생성
                             if (index >= _controllers.length) {
@@ -236,13 +305,17 @@ class _TodayScreenState extends State<TodayScreen> {
                             }
 
                             return Container(
-                              margin: const EdgeInsets.only(bottom: 12),
+                              margin: const EdgeInsets.only(bottom: 16),
                               decoration: BoxDecoration(
-                                border: Border.all(color: Colors.grey.shade300),
-                                borderRadius: BorderRadius.circular(8),
+                                color: Colors.grey.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.grey.shade200,
+                                  width: 1,
+                                ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.all(12.0),
+                                padding: const EdgeInsets.all(16.0),
                                 child: Row(
                                   children: [
                                     Expanded(
@@ -250,23 +323,41 @@ class _TodayScreenState extends State<TodayScreen> {
                                         controller: _controllers[index],
                                         decoration: InputDecoration(
                                           hintText: '목표 ${index + 1}',
+                                          hintStyle: TextStyle(
+                                            color: Colors.grey.shade500,
+                                            fontSize: 16,
+                                          ),
                                           border: InputBorder.none,
                                           counterText: '',
                                         ),
                                         onChanged: (value) => _saveData(),
                                         maxLength: 50,
                                         enabled: true,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.black87,
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    Checkbox(
-                                      value: _checkedItems[index],
-                                      onChanged: _isInputMode
-                                          ? null
-                                          : (value) => _toggleTodo(index),
-                                      activeColor: Theme.of(
-                                        context,
-                                      ).primaryColor,
+                                    const SizedBox(width: 16),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        color: _checkedItems[index]
+                                            ? Theme.of(context).primaryColor
+                                            : Colors.grey.shade200,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Checkbox(
+                                        value: _checkedItems[index],
+                                        onChanged: _isInputMode
+                                            ? null
+                                            : (value) => _toggleTodo(index),
+                                        activeColor: Colors.transparent,
+                                        checkColor: Colors.white,
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        visualDensity: VisualDensity.compact,
+                                      ),
                                     ),
                                   ],
                                 ),

@@ -14,7 +14,7 @@ class TreeWinsApp extends StatelessWidget {
       title: 'TreeWins',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 251, 0, 0),
+          seedColor: const Color.fromARGB(255, 68, 5, 239),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
