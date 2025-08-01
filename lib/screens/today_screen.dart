@@ -14,8 +14,8 @@ class _TodayScreenState extends State<TodayScreen> {
   final StorageService _storageService = StorageService();
   final List<TextEditingController> _controllers = [TextEditingController()];
   final List<bool> _checkedItems = [false];
-  final TextEditingController _noteController = TextEditingController();
   VictoryDay? _todayData;
+  bool _isInputMode = false;
 
   @override
   void initState() {
@@ -36,7 +36,9 @@ class _TodayScreenState extends State<TodayScreen> {
           _controllers.add(TextEditingController(text: todo.text));
           _checkedItems.add(todo.done);
         }
-        _noteController.text = data.note ?? '';
+        _isInputMode = false;
+      } else {
+        _isInputMode = true;
       }
     });
   }
@@ -68,6 +70,26 @@ class _TodayScreenState extends State<TodayScreen> {
     _saveData();
   }
 
+  void _startInputMode() {
+    setState(() {
+      _isInputMode = true;
+      _controllers.clear();
+      _checkedItems.clear();
+      // 3개의 컨트롤러를 모두 생성
+      for (int i = 0; i < 3; i++) {
+        _controllers.add(TextEditingController());
+        _checkedItems.add(false);
+      }
+    });
+  }
+
+  void _saveAndExitInputMode() {
+    _saveData();
+    setState(() {
+      _isInputMode = false;
+    });
+  }
+
   Future<void> _saveData() async {
     final todos = <TodoItem>[];
     for (int i = 0; i < _controllers.length; i++) {
@@ -78,13 +100,7 @@ class _TodayScreenState extends State<TodayScreen> {
     }
 
     final today = DateTime.now();
-    final victoryDay = VictoryDay(
-      todos: todos,
-      note: _noteController.text.trim().isEmpty
-          ? null
-          : _noteController.text.trim(),
-      date: today,
-    );
+    final victoryDay = VictoryDay(todos: todos, note: null, date: today);
 
     await _storageService.saveVictoryDay(victoryDay);
     setState(() {
@@ -162,108 +178,103 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Icon(Icons.flag, color: Theme.of(context).primaryColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          '오늘의 승리 조건',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    ...List.generate(_controllers.length, (index) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                value: _checkedItems[index],
-                                onChanged: (value) => _toggleTodo(index),
-                                activeColor: Theme.of(context).primaryColor,
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  controller: _controllers[index],
-                                  decoration: InputDecoration(
-                                    hintText: '승리 조건 ${index + 1}',
-                                    border: InputBorder.none,
-                                    counterText: '',
-                                  ),
-                                  onChanged: (value) => _saveData(),
-                                  maxLength: 50,
+                    if (!_isInputMode &&
+                        (_todayData == null || _todayData!.todos.isEmpty))
+                      Column(
+                        children: [
+                          Center(
+                            child: Text(
+                              '오늘의 목표를 입력해 주세요',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: Colors.grey.shade600),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Center(
+                            child: ElevatedButton.icon(
+                              onPressed: _startInputMode,
+                              icon: const Icon(Icons.add),
+                              label: const Text('목표 입력하기'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Theme.of(context).primaryColor,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
                                 ),
                               ),
-                              if (_controllers.length > 1)
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.remove_circle_outline,
-                                    color: Colors.red,
-                                  ),
-                                  onPressed: () => _removeTodo(index),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (_isInputMode ||
+                        (_todayData != null && _todayData!.todos.isNotEmpty))
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '오늘의 목표',
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              if (_isInputMode)
+                                TextButton(
+                                  onPressed: _saveAndExitInputMode,
+                                  child: const Text('저장'),
                                 ),
                             ],
                           ),
-                        ),
-                      );
-                    }),
-                    if (_controllers.length < 3)
-                      Center(
-                        child: ElevatedButton.icon(
-                          onPressed: _addTodo,
-                          icon: const Icon(Icons.add),
-                          label: const Text('추가'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(context).primaryColor,
-                            foregroundColor: Colors.white,
-                          ),
-                        ),
+                          const SizedBox(height: 16),
+                          ...List.generate(3, (index) {
+                            // 각 필드에 대해 컨트롤러가 없으면 생성
+                            if (index >= _controllers.length) {
+                              _controllers.add(TextEditingController());
+                              _checkedItems.add(false);
+                            }
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _controllers[index],
+                                        decoration: InputDecoration(
+                                          hintText: '목표 ${index + 1}',
+                                          border: InputBorder.none,
+                                          counterText: '',
+                                        ),
+                                        onChanged: (value) => _saveData(),
+                                        maxLength: 50,
+                                        enabled: true,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Checkbox(
+                                      value: _checkedItems[index],
+                                      onChanged: _isInputMode
+                                          ? null
+                                          : (value) => _toggleTodo(index),
+                                      activeColor: Theme.of(
+                                        context,
+                                      ).primaryColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
                       ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              elevation: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.note, color: Theme.of(context).primaryColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          '오늘의 메모',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _noteController,
-                      decoration: InputDecoration(
-                        hintText: '오늘 하루에 대한 메모를 남겨보세요...',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.all(12),
-                      ),
-                      maxLines: 3,
-                      maxLength: 100,
-                      onChanged: (value) => _saveData(),
-                    ),
                   ],
                 ),
               ),
@@ -279,7 +290,6 @@ class _TodayScreenState extends State<TodayScreen> {
     for (final controller in _controllers) {
       controller.dispose();
     }
-    _noteController.dispose();
     super.dispose();
   }
 }
