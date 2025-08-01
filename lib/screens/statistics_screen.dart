@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/statistics.dart';
-import '../models/victory_day.dart';
 import '../services/storage_service.dart';
 import '../services/statistics_service.dart';
 
@@ -14,7 +13,6 @@ class StatisticsScreen extends StatefulWidget {
 class _StatisticsScreenState extends State<StatisticsScreen> {
   final StorageService _storageService = StorageService();
   Statistics _statistics = Statistics.empty();
-  Map<String, VictoryDay> _victoryDays = {};
 
   @override
   void initState() {
@@ -27,7 +25,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final statistics = StatisticsService.calculateStatistics(data);
 
     setState(() {
-      _victoryDays = data;
       _statistics = statistics;
     });
   }
@@ -343,9 +340,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -362,7 +359,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 4),
           Text(
             title,
-            style: TextStyle(fontSize: 12, color: color.withOpacity(0.8)),
+            style: TextStyle(fontSize: 12, color: color.withValues(alpha: 0.8)),
             textAlign: TextAlign.center,
           ),
         ],

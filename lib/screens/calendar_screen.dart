@@ -150,7 +150,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final dateKey = _formatDate(date);
         final victoryDay = _victoryDays[dateKey];
         final isToday = _isToday(date);
-        final isWeekend = date.weekday == 1 || date.weekday == 7;
 
         return GestureDetector(
           onTap: () => _showDayDetails(date, victoryDay),
@@ -194,9 +193,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Color _getDayColor(DateTime date, bool isToday) {
-    if (isToday) return Theme.of(context).primaryColor.withOpacity(0.1);
-    if (date.weekday == 1) return Colors.red.withOpacity(0.05);
-    if (date.weekday == 7) return Colors.blue.withOpacity(0.05);
+    if (isToday) return Theme.of(context).primaryColor.withValues(alpha: 0.1);
+    if (date.weekday == 1) return Colors.red.withValues(alpha: 0.05);
+    if (date.weekday == 7) return Colors.blue.withValues(alpha: 0.05);
     return Colors.transparent;
   }
 

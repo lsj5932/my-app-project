@@ -34,7 +34,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               '저장된 모든 기록을 영구적으로 삭제합니다',
               Icons.delete_forever,
               Colors.red,
-              () => _showDeleteConfirmDialog(),
+              () async {
+                await _storageService.clearAllData();
+                if (mounted) {
+                  _showSuccessDialog('모든 데이터가 삭제되었습니다.');
+                }
+              },
             ),
           ]),
           const SizedBox(height: 24),

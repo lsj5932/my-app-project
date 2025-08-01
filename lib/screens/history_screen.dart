@@ -46,7 +46,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           Icon(Icons.history, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
-            '아직 기록이 없습니다',
+            '아직 기록이 없어요',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Colors.grey.shade600,
               fontWeight: FontWeight.bold,
@@ -228,18 +228,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Color _getStatusColor(VictoryDay victoryDay) {
-    if (victoryDay.todos.isEmpty) return Colors.grey.shade200;
-    if (victoryDay.completedCount == victoryDay.todos.length)
+    if (victoryDay.todos.isEmpty) {
+      return Colors.grey.shade200;
+    }
+    if (victoryDay.completedCount == victoryDay.todos.length) {
       return Colors.green.shade100;
-    if (victoryDay.completedCount > 0) return Colors.orange.shade100;
+    }
+    if (victoryDay.completedCount > 0) {
+      return Colors.orange.shade100;
+    }
     return Colors.red.shade100;
   }
 
   Color _getStatusTextColor(VictoryDay victoryDay) {
-    if (victoryDay.todos.isEmpty) return Colors.grey.shade600;
-    if (victoryDay.completedCount == victoryDay.todos.length)
+    if (victoryDay.todos.isEmpty) {
+      return Colors.grey.shade600;
+    }
+    if (victoryDay.completedCount == victoryDay.todos.length) {
       return Colors.green.shade700;
-    if (victoryDay.completedCount > 0) return Colors.orange.shade700;
+    }
+    if (victoryDay.completedCount > 0) {
+      return Colors.orange.shade700;
+    }
     return Colors.red.shade700;
   }
 }
