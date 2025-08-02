@@ -13,9 +13,10 @@ class VictoryDay {
 
   String get statusIcon {
     if (todos.isEmpty) return '';
-    if (completedCount == todos.length) return '🔥';
-    if (completedCount > 0) return '⭐️';
-    return '';
+    if (completedCount == todos.length) return '⭕'; // 3단계: 모두 완료
+    if (completedCount == 2) return '❌'; // 2단계: 2개 완료
+    if (completedCount == 1) return '💀'; // 1단계: 1개 완료
+    return '💀'; // 0개 완료
   }
 
   Map<String, dynamic> toJson() {

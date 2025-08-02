@@ -43,43 +43,79 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Widget _buildCalendarHeader() {
     return Container(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(20.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: const Icon(Icons.chevron_left),
-            onPressed: () {
-              setState(() {
-                _selectedDate = DateTime(
-                  _selectedDate.year,
-                  _selectedDate.month - 1,
-                );
-              });
-            },
-          ),
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Text(
-                '${_selectedDate.year}년 ${_selectedDate.month}월',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
+              ],
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.chevron_left, size: 20),
+              onPressed: () {
+                setState(() {
+                  _selectedDate = DateTime(
+                    _selectedDate.year,
+                    _selectedDate.month - 1,
+                  );
+                });
+              },
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Text(
+              '${_selectedDate.year}년 ${_selectedDate.month}월',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
               ),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.chevron_right),
-            onPressed: () {
-              setState(() {
-                _selectedDate = DateTime(
-                  _selectedDate.year,
-                  _selectedDate.month + 1,
-                );
-              });
-            },
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.chevron_right, size: 20),
+              onPressed: () {
+                setState(() {
+                  _selectedDate = DateTime(
+                    _selectedDate.year,
+                    _selectedDate.month + 1,
+                  );
+                });
+              },
+            ),
           ),
         ],
       ),
@@ -89,7 +125,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _buildWeekdayHeader() {
     const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: weekdays.map((day) {
           return Expanded(
@@ -99,12 +135,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 day,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
                   color: day == '일'
-                      ? Colors.red
+                      ? Colors.red.shade600
                       : day == '토'
-                      ? Colors.blue
-                      : Colors.grey.shade700,
+                      ? Colors.blue.shade600
+                      : Colors.grey.shade600,
                 ),
               ),
             ),
@@ -155,31 +192,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
               border: Border.all(
                 color: isToday
                     ? Theme.of(context).primaryColor
-                    : Colors.grey.shade300,
+                    : Colors.grey.shade200,
                 width: isToday ? 2 : 1,
               ),
               borderRadius: BorderRadius.circular(8),
               color: _getDayColor(date, isToday),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  day.toString(),
-                  style: TextStyle(
-                    fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
-                    color: _getDayTextColor(date, isToday),
-                    fontSize: isToday ? 16 : 14,
-                  ),
-                ),
-                if (victoryDay != null && victoryDay.todos.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      victoryDay.statusIcon,
-                      style: const TextStyle(fontSize: 12),
+                // 날짜를 상단 가운데에 작게 배치
+                Container(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    day.toString(),
+                    style: TextStyle(
+                      fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
+                      color: _getDayTextColor(date, isToday),
+                      fontSize: 12,
                     ),
                   ),
+                ),
+                // 이모지 공간을 더 크게 확보
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    child: victoryDay != null && victoryDay.todos.isNotEmpty
+                        ? Center(
+                            child: Text(
+                              victoryDay.statusIcon,
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
               ],
             ),
           ),
