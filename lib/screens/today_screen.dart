@@ -134,42 +134,72 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        _todayData!.statusIcon,
-                        style: const TextStyle(fontSize: 48),
-                      ),
-
-                      Text(
-                        '${_todayData!.completedCount}/${_todayData!.todos.length} 완료',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.green.shade700,
-                        ),
-                      ),
-                      if (_todayData!.completedCount ==
-                              _todayData!.todos.length &&
-                          _todayData!.todos.isNotEmpty)
-                        Container(
-                          margin: const EdgeInsets.only(top: 12),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.analytics,
+                            color: Theme.of(context).primaryColor,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade100,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            '🎉 모든 목표를 달성했습니다!',
+                          const SizedBox(width: 8),
+                          Text(
+                            '오늘의 진행률',
                             style: TextStyle(
-                              color: Colors.green.shade700,
+                              fontSize: 20,
                               fontWeight: FontWeight.w600,
-                              fontSize: 14,
+                              color: Colors.black87,
                             ),
                           ),
-                        ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '진행률',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                              Text(
+                                '${_todayData!.todos.isNotEmpty ? ((_todayData!.completedCount / _todayData!.todos.length) * 100).round() : 0}%',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                            value: _todayData!.todos.isNotEmpty
+                                ? _todayData!.completedCount /
+                                      _todayData!.todos.length
+                                : 0.0,
+                            backgroundColor: Colors.grey.shade200,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Theme.of(context).primaryColor,
+                            ),
+                            minHeight: 8,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${_todayData!.completedCount}/${_todayData!.todos.length} 완료',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
