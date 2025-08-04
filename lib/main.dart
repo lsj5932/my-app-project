@@ -8,6 +8,7 @@ void main() {
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   runApp(const TreeWinsApp());
+  FlutterNativeSplash.remove();
 }
 
 class TreeWinsApp extends StatelessWidget {
@@ -17,9 +18,10 @@ class TreeWinsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TreeWins',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 68, 5, 239),
+          seedColor: const Color.fromARGB(255, 244, 67, 54),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
