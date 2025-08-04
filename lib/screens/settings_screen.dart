@@ -14,48 +14,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [
-          _buildSection('앱 정보', [
-            _buildInfoTile('앱 이름', 'TreeWins', Icons.apps),
-            _buildInfoTile('버전', '1.0.0', Icons.info),
-            _buildInfoTile('개발자', 'TreeWins Team', Icons.person),
-          ]),
-          const SizedBox(height: 24),
-          _buildSection('데이터 관리', [
-            _buildActionTile(
-              '모든 데이터 삭제',
-              '저장된 모든 기록을 영구적으로 삭제합니다',
-              Icons.delete_forever,
-              Colors.red,
-              () async {
-                await _storageService.clearAllData();
-                if (mounted) {
-                  _showSuccessDialog('모든 데이터가 삭제되었습니다.');
-                }
-              },
-            ),
-          ]),
-          const SizedBox(height: 24),
-          _buildSection('앱 정보', [
-            _buildActionTile(
-              '개발자에게 문의',
-              '버그 리포트 및 기능 제안',
-              Icons.email,
-              Theme.of(context).primaryColor,
-              () => _showContactDialog(),
-            ),
-            _buildActionTile(
-              '개인정보 처리방침',
-              '개인정보 수집 및 이용에 대한 안내',
-              Icons.privacy_tip,
-              Theme.of(context).primaryColor,
-              () => _showPrivacyDialog(),
-            ),
-          ]),
-        ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 10.0),
+          child: ListView(
+            padding: const EdgeInsets.all(16.0),
+            children: [
+              _buildSection('앱 정보', [
+                _buildInfoTile('앱 이름', 'TreeWins', Icons.apps),
+                _buildInfoTile('버전', '1.0.0', Icons.info),
+                _buildInfoTile('개발자', 'TreeWins Team', Icons.person),
+              ]),
+              const SizedBox(height: 24),
+              _buildSection('데이터 관리', [
+                _buildActionTile(
+                  '모든 데이터 삭제',
+                  '저장된 모든 기록을 영구적으로 삭제합니다',
+                  Icons.delete_forever,
+                  Colors.red,
+                  () async {
+                    await _storageService.clearAllData();
+                    if (mounted) {
+                      _showSuccessDialog('모든 데이터가 삭제되었습니다.');
+                    }
+                  },
+                ),
+              ]),
+              const SizedBox(height: 24),
+              _buildSection('앱 정보', [
+                _buildActionTile(
+                  '개발자에게 문의',
+                  '버그 리포트 및 기능 제안',
+                  Icons.email,
+                  Theme.of(context).primaryColor,
+                  () => _showContactDialog(),
+                ),
+                _buildActionTile(
+                  '개인정보 처리방침',
+                  '개인정보 수집 및 이용에 대한 안내',
+                  Icons.privacy_tip,
+                  Theme.of(context).primaryColor,
+                  () => _showPrivacyDialog(),
+                ),
+              ]),
+            ],
+          ),
+        ),
       ),
     );
   }

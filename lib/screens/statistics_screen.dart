@@ -32,22 +32,27 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: RefreshIndicator(
-        onRefresh: _loadData,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildOverviewCard(),
-              const SizedBox(height: 16),
-              _buildStreakCard(),
-              const SizedBox(height: 16),
-              _buildProgressCard(),
-              const SizedBox(height: 16),
-              _buildMonthlyStatsCard(),
-            ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 10.0),
+          child: RefreshIndicator(
+            onRefresh: _loadData,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildOverviewCard(),
+                  const SizedBox(height: 16),
+                  _buildStreakCard(),
+                  const SizedBox(height: 16),
+                  _buildProgressCard(),
+                  const SizedBox(height: 16),
+                  _buildMonthlyStatsCard(),
+                ],
+              ),
+            ),
           ),
         ),
       ),

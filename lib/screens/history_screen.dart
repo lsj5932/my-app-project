@@ -29,8 +29,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: _victoryDays.isEmpty ? _buildEmptyState() : _buildHistoryList(),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 10.0),
+          child: _victoryDays.isEmpty
+              ? _buildEmptyState()
+              : _buildHistoryList(),
+        ),
+      ),
     );
   }
 

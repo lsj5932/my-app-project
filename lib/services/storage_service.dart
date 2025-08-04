@@ -63,6 +63,21 @@ class StorageService {
     }
   }
 
+  Future<void> deleteVictoryDay(DateTime date) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = await _loadAllData();
+
+      final dateKey = _formatDate(date);
+      data.remove(dateKey);
+
+      await prefs.setString(_key, jsonEncode(data));
+    } catch (e) {
+      debugPrint('Error deleting victory day: $e');
+      rethrow;
+    }
+  }
+
   Future<void> _checkAndResetIfNeeded() async {
     try {
       final prefs = await SharedPreferences.getInstance();

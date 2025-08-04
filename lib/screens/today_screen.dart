@@ -16,6 +16,7 @@ class _TodayScreenState extends State<TodayScreen> {
   final List<bool> _checkedItems = [false];
   VictoryDay? _todayData;
   bool _isInputMode = false;
+  bool _showGoalRegistrationPage = false;
 
   @override
   void initState() {
@@ -37,8 +38,10 @@ class _TodayScreenState extends State<TodayScreen> {
           _checkedItems.add(todo.done);
         }
         _isInputMode = false;
+        _showGoalRegistrationPage = false;
       } else {
-        _isInputMode = true;
+        _showGoalRegistrationPage = true;
+        _isInputMode = false;
       }
     });
   }
@@ -73,6 +76,7 @@ class _TodayScreenState extends State<TodayScreen> {
   void _startInputMode() {
     setState(() {
       _isInputMode = true;
+      _showGoalRegistrationPage = false;
       _controllers.clear();
       _checkedItems.clear();
       // 3개의 컨트롤러를 모두 생성
@@ -87,6 +91,18 @@ class _TodayScreenState extends State<TodayScreen> {
     _saveData();
     setState(() {
       _isInputMode = false;
+    });
+  }
+
+  void _deleteGoals() async {
+    final today = DateTime.now();
+    await _storageService.deleteVictoryDay(today);
+    setState(() {
+      _todayData = null;
+      _showGoalRegistrationPage = true;
+      _isInputMode = false;
+      _controllers.clear();
+      _checkedItems.clear();
     });
   }
 
@@ -105,19 +121,22 @@ class _TodayScreenState extends State<TodayScreen> {
     await _storageService.saveVictoryDay(victoryDay);
     setState(() {
       _todayData = victoryDay;
+      _showGoalRegistrationPage = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20.0, 30.0, 20.0, 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (_todayData != null && _todayData!.todos.isNotEmpty)
+            if (_todayData != null &&
+                _todayData!.todos.isNotEmpty &&
+                !_isInputMode)
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -204,199 +223,267 @@ class _TodayScreenState extends State<TodayScreen> {
                   ),
                 ),
               ),
-            if (_todayData != null && _todayData!.todos.isNotEmpty)
+            if (_todayData != null &&
+                _todayData!.todos.isNotEmpty &&
+                !_isInputMode)
               const SizedBox(height: 20),
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!_isInputMode &&
-                        (_todayData == null || _todayData!.todos.isEmpty))
-                      Column(
-                        children: [
-                          Center(
-                            child: Column(
+            if (_showGoalRegistrationPage)
+              _buildGoalRegistrationPage()
+            else
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_todayData != null && _todayData!.todos.isNotEmpty ||
+                          _isInputMode)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(
-                                  Icons.flag_outlined,
-                                  size: 48,
-                                  color: Colors.grey.shade400,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  '오늘의 목표를 입력해 주세요',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '작은 목표들을 설정하고 달성해보세요',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey.shade500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Center(
-                            child: ElevatedButton.icon(
-                              onPressed: _startInputMode,
-                              icon: const Icon(Icons.add, size: 20),
-                              label: const Text(
-                                '목표 입력하기',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(context).primaryColor,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                elevation: 0,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (_isInputMode ||
-                        (_todayData != null && _todayData!.todos.isNotEmpty))
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.flag,
-                                    color: Theme.of(context).primaryColor,
-                                    size: 24,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '오늘의 목표',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_isInputMode)
-                                TextButton(
-                                  onPressed: _saveAndExitInputMode,
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Theme.of(
-                                      context,
-                                    ).primaryColor,
-                                    textStyle: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  child: const Text('저장'),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          ...List.generate(3, (index) {
-                            // 각 필드에 대해 컨트롤러가 없으면 생성
-                            if (index >= _controllers.length) {
-                              _controllers.add(TextEditingController());
-                              _checkedItems.add(false);
-                            }
-
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 16),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade50,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.grey.shade200,
-                                  width: 1,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Row(
+                                Row(
                                   children: [
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _controllers[index],
-                                        decoration: InputDecoration(
-                                          hintText: '목표 ${index + 1}',
-                                          hintStyle: TextStyle(
-                                            color: Colors.grey.shade500,
-                                            fontSize: 16,
-                                          ),
-                                          border: InputBorder.none,
-                                          counterText: '',
-                                        ),
-                                        onChanged: (value) => _saveData(),
-                                        maxLength: 50,
-                                        enabled: true,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          color: Colors.black87,
-                                        ),
-                                      ),
+                                    Icon(
+                                      Icons.flag,
+                                      color: Theme.of(context).primaryColor,
+                                      size: 24,
                                     ),
-                                    const SizedBox(width: 16),
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: _checkedItems[index]
-                                            ? Theme.of(context).primaryColor
-                                            : Colors.grey.shade200,
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Checkbox(
-                                        value: _checkedItems[index],
-                                        onChanged: _isInputMode
-                                            ? null
-                                            : (value) => _toggleTodo(index),
-                                        activeColor: Colors.transparent,
-                                        checkColor: Colors.white,
-                                        materialTapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity: VisualDensity.compact,
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      _isInputMode ? '목표 입력하기' : '오늘의 목표',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black87,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                  ],
+                                Row(
+                                  children: [
+                                    if (_isInputMode)
+                                      TextButton(
+                                        onPressed: _saveAndExitInputMode,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: Theme.of(
+                                            context,
+                                          ).primaryColor,
+                                          textStyle: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        child: const Text('저장'),
+                                      ),
+                                    if (!_isInputMode &&
+                                        _todayData != null &&
+                                        _todayData!.todos.isNotEmpty)
+                                      IconButton(
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (BuildContext context) {
+                                              return AlertDialog(
+                                                title: const Text('목표 삭제'),
+                                                content: const Text(
+                                                  '오늘의 목표를 모두 삭제하시겠습니까?',
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        Navigator.of(
+                                                          context,
+                                                        ).pop(),
+                                                    child: const Text('취소'),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      Navigator.of(
+                                                        context,
+                                                      ).pop();
+                                                      _deleteGoals();
+                                                    },
+                                                    style: TextButton.styleFrom(
+                                                      foregroundColor:
+                                                          Colors.red,
+                                                    ),
+                                                    child: const Text('삭제'),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          color: Colors.red,
+                                        ),
+                                        tooltip: '목표 삭제',
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            ...List.generate(3, (index) {
+                              // 각 필드에 대해 컨트롤러가 없으면 생성
+                              if (index >= _controllers.length) {
+                                _controllers.add(TextEditingController());
+                                _checkedItems.add(false);
+                              }
+
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.grey.shade200,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _controllers[index],
+                                          decoration: InputDecoration(
+                                            hintText: '목표 ${index + 1}',
+                                            hintStyle: TextStyle(
+                                              color: Colors.grey.shade500,
+                                              fontSize: 16,
+                                            ),
+                                            border: InputBorder.none,
+                                            counterText: '',
+                                          ),
+                                          onChanged: (value) => _saveData(),
+                                          maxLength: 50,
+                                          enabled: true,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: _checkedItems[index]
+                                              ? Theme.of(context).primaryColor
+                                              : Colors.grey.shade200,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Checkbox(
+                                          value: _checkedItems[index],
+                                          onChanged: _isInputMode
+                                              ? null
+                                              : (value) => _toggleTodo(index),
+                                          activeColor: Colors.transparent,
+                                          checkColor: Colors.white,
+                                          materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          visualDensity: VisualDensity.compact,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoalRegistrationPage() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          children: [
+            Center(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.flag_outlined,
+                    size: 48,
+                    color: Colors.grey.shade400,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '오늘의 목표를 입력해 주세요',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '작은 목표들을 설정하고 달성해보세요',
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: _startInputMode,
+                icon: const Icon(Icons.add, size: 20),
+                label: const Text(
+                  '목표 등록하기',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
                 ),
               ),
             ),

@@ -30,13 +30,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      body: Column(
-        children: [
-          _buildCalendarHeader(),
-          _buildWeekdayHeader(),
-          Expanded(child: _buildCalendar()),
-        ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 10.0),
+          child: Column(
+            children: [
+              _buildCalendarHeader(),
+              _buildWeekdayHeader(),
+              Expanded(child: _buildCalendar()),
+            ],
+          ),
+        ),
       ),
     );
   }
