@@ -47,12 +47,10 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   void _addTodo() {
-    if (_controllers.length < 3) {
-      setState(() {
-        _controllers.add(TextEditingController());
-        _checkedItems.add(false);
-      });
-    }
+    setState(() {
+      _controllers.add(TextEditingController());
+      _checkedItems.add(false);
+    });
   }
 
   void _removeTodo(int index) {
@@ -79,11 +77,9 @@ class _TodayScreenState extends State<TodayScreen> {
       _showGoalRegistrationPage = false;
       _controllers.clear();
       _checkedItems.clear();
-      // 3개의 컨트롤러를 모두 생성
-      for (int i = 0; i < 3; i++) {
-        _controllers.add(TextEditingController());
-        _checkedItems.add(false);
-      }
+      // 목표 등록 모드에서는 항상 1개의 컨트롤러만 생성
+      _controllers.add(TextEditingController());
+      _checkedItems.add(false);
     });
   }
 
@@ -130,7 +126,7 @@ class _TodayScreenState extends State<TodayScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20.0, 30.0, 20.0, 20.0),
+        padding: const EdgeInsets.fromLTRB(20.0, 30.0, 20.0, 100.0), // 하단 여백 추가
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -277,18 +273,15 @@ class _TodayScreenState extends State<TodayScreen> {
                                 Row(
                                   children: [
                                     if (_isInputMode)
-                                      TextButton(
-                                        onPressed: _saveAndExitInputMode,
-                                        style: TextButton.styleFrom(
+                                      IconButton(
+                                        onPressed: _addTodo,
+                                        icon: const Icon(Icons.add, size: 24),
+                                        tooltip: '목표 추가',
+                                        style: IconButton.styleFrom(
                                           foregroundColor: Theme.of(
                                             context,
                                           ).primaryColor,
-                                          textStyle: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 16,
-                                          ),
                                         ),
-                                        child: const Text('저장'),
                                       ),
                                     if (!_isInputMode &&
                                         _todayData != null &&
@@ -340,13 +333,7 @@ class _TodayScreenState extends State<TodayScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
-                            ...List.generate(3, (index) {
-                              // 각 필드에 대해 컨트롤러가 없으면 생성
-                              if (index >= _controllers.length) {
-                                _controllers.add(TextEditingController());
-                                _checkedItems.add(false);
-                              }
-
+                            ...List.generate(_controllers.length, (index) {
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 16),
                                 decoration: BoxDecoration(
@@ -382,28 +369,49 @@ class _TodayScreenState extends State<TodayScreen> {
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 16),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          color: _checkedItems[index]
-                                              ? Theme.of(context).primaryColor
-                                              : Colors.grey.shade200,
-                                          borderRadius: BorderRadius.circular(
-                                            6,
+                                      if (!_isInputMode) ...[
+                                        const SizedBox(width: 16),
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: _checkedItems[index]
+                                                ? Theme.of(context).primaryColor
+                                                : Colors.grey.shade200,
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Checkbox(
+                                            value: _checkedItems[index],
+                                            onChanged: (value) =>
+                                                _toggleTodo(index),
+                                            activeColor: Colors.transparent,
+                                            checkColor: Colors.white,
+                                            materialTapTargetSize:
+                                                MaterialTapTargetSize
+                                                    .shrinkWrap,
+                                            visualDensity:
+                                                VisualDensity.compact,
                                           ),
                                         ),
-                                        child: Checkbox(
-                                          value: _checkedItems[index],
-                                          onChanged: _isInputMode
-                                              ? null
-                                              : (value) => _toggleTodo(index),
-                                          activeColor: Colors.transparent,
-                                          checkColor: Colors.white,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          visualDensity: VisualDensity.compact,
+                                      ],
+                                      if (_isInputMode &&
+                                          _controllers.length > 1) ...[
+                                        const SizedBox(width: 8),
+                                        IconButton(
+                                          onPressed: () => _removeTodo(index),
+                                          icon: const Icon(
+                                            Icons.remove_circle_outline,
+                                            color: Colors.red,
+                                            size: 20,
+                                          ),
+                                          tooltip: '목표 삭제',
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(
+                                            minWidth: 32,
+                                            minHeight: 32,
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -418,6 +426,41 @@ class _TodayScreenState extends State<TodayScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: _isInputMode
+          ? Container(
+              color: Colors.white,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _saveAndExitInputMode,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        '저장',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
