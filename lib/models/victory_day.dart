@@ -12,11 +12,9 @@ class VictoryDay {
   int get completedCount => todos.where((todo) => todo.done).length;
 
   String get statusIcon {
-    if (todos.isEmpty) return '';
-    if (completedCount == todos.length) return '⭕'; // 3단계: 모두 완료
-    if (completedCount == 2) return '❌'; // 2단계: 2개 완료
-    if (completedCount == 1) return '💀'; // 1단계: 1개 완료
-    return '💀'; // 0개 완료
+    if (todos.isEmpty) return '🔴'; // 0개 완료 또는 미입력
+    if (completedCount == todos.length) return '🟢'; // 모두 완료
+    return '🔴'; // 모두 미완료
   }
 
   Map<String, dynamic> toJson() {

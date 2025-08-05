@@ -569,13 +569,22 @@ class _TodayScreenState extends State<TodayScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: progress,
-                backgroundColor: Colors.grey.shade200,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  progress >= 1.0 ? Colors.green : Colors.black,
+              Container(
+                height: 8,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      progress >= 1.0
+                          ? Colors.green.withOpacity(0.6)
+                          : Colors.black.withOpacity(0.3),
+                      Colors.grey.shade200,
+                    ],
+                    stops: [progress, 1.0],
+                  ),
                 ),
-                minHeight: 8,
               ),
               const SizedBox(height: 12),
 

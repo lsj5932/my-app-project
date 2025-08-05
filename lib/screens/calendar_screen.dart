@@ -245,9 +245,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               // 구분선
               Container(
-                height: 1,
-                color: Colors.grey.shade200,
-                margin: const EdgeInsets.symmetric(horizontal: 20),
+                height: 8,
+                color: Colors.grey.shade100,
+                margin: const EdgeInsets.symmetric(horizontal: 0),
               ),
               // 하단 목표 추가 영역 (월간 뷰일 때 적은 공간 할당)
               Expanded(
@@ -271,7 +271,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(20.0),
+      padding: const EdgeInsets.all(24.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -283,18 +283,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               });
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -324,28 +314,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.add, color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    '목표 추가',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+                children: [Icon(Icons.add, color: Colors.white, size: 20)],
               ),
             ),
           ),
@@ -369,9 +341,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
-                  color: day == '일'
-                      ? Colors.red.shade600
-                      : day == '토'
+                  color: day == '토'
                       ? Colors.blue.shade600
                       : Colors.grey.shade600,
                 ),
@@ -417,22 +387,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onTap: () => _selectDay(date),
           child: Container(
             margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isSelected
-                    ? Colors.blue
-                    : isToday
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade200,
-                width: isSelected
-                    ? 3
-                    : isToday
-                    ? 2
-                    : 1,
-              ),
-              borderRadius: BorderRadius.circular(8),
-              color: _getDayColor(date, isToday, isSelected),
-            ),
+            decoration: (isToday || isSelected)
+                ? BoxDecoration(
+                    color: _getDayColor(date, isToday, isSelected),
+                    borderRadius: BorderRadius.circular(
+                      20,
+                    ), // 동그랗게 만들기 위해 큰 radius 적용
+                  )
+                : null, // 오늘 날짜나 선택된 날짜가 아닌 경우 배경과 테두리 제거
             child: Column(
               children: [
                 // 날짜를 상단 가운데에 작게 배치
@@ -459,7 +421,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ? Center(
                             child: Text(
                               victoryDay.statusIcon,
-                              style: const TextStyle(fontSize: 16),
+                              style: const TextStyle(fontSize: 6),
                             ),
                           )
                         : null,
@@ -515,22 +477,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           onTap: () => _selectDay(date),
           child: Container(
             margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isSelected
-                    ? Colors.blue
-                    : isToday
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade200,
-                width: isSelected
-                    ? 3
-                    : isToday
-                    ? 2
-                    : 1,
-              ),
-              borderRadius: BorderRadius.circular(8),
-              color: _getDayColor(date, isToday, isSelected),
-            ),
+            decoration: (isToday || isSelected)
+                ? BoxDecoration(
+                    color: _getDayColor(date, isToday, isSelected),
+                    borderRadius: BorderRadius.circular(
+                      20,
+                    ), // 동그랗게 만들기 위해 큰 radius 적용
+                  )
+                : null, // 오늘 날짜나 선택된 날짜가 아닌 경우 배경과 테두리 제거
             child: Column(
               children: [
                 // 날짜를 상단 가운데에 작게 배치
@@ -557,7 +511,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ? Center(
                             child: Text(
                               victoryDay.statusIcon,
-                              style: const TextStyle(fontSize: 16),
+                              style: const TextStyle(fontSize: 6),
                             ),
                           )
                         : null,
@@ -572,17 +526,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Color _getDayColor(DateTime date, bool isToday, bool isSelected) {
-    if (isSelected) return Colors.black.withValues(alpha: 0.2);
-    if (isToday) return Colors.black.withValues(alpha: 0.1);
-    if (date.weekday == 1) return Colors.red.withValues(alpha: 0.05);
+    if (isSelected) return Colors.black; // 선택한 날짜는 메인 컬러(검정)
+    if (isToday) return Colors.grey.shade200; // 오늘 날짜는 밝은 회색
     if (date.weekday == 7) return Colors.black.withValues(alpha: 0.05);
     return Colors.transparent;
   }
 
   Color _getDayTextColor(DateTime date, bool isToday, bool isSelected) {
-    if (isSelected) return Colors.black;
+    if (isSelected) return Colors.white; // 선택한 날짜는 흰색 텍스트
     if (isToday) return Colors.black;
-    if (date.weekday == 1) return Colors.red;
     if (date.weekday == 7) return Colors.black;
     return Colors.black87;
   }
@@ -761,99 +713,117 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ],
         ),
-        child: Row(
+        child: Stack(
           children: [
-            // 아이콘
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isCompleted
-                    ? Colors.green.shade100
-                    : goal.color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
+            // 진행률 배경색
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      isCompleted
+                          ? Colors.green.withOpacity(0.3)
+                          : goal.color.withOpacity(0.2),
+                      Colors.white,
+                    ],
+                    stops: [progress.clamp(0.0, 1.0), 1.0],
+                  ),
+                ),
               ),
-              child: Text(goal.icon, style: const TextStyle(fontSize: 24)),
             ),
-
-            const SizedBox(width: 16),
-
-            // 목표 정보
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // 내용
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
                 children: [
-                  Text(
-                    goal.title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                  // 아이콘
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
                       color: isCompleted
-                          ? Colors.grey.shade600
-                          : Colors.black87,
-                      decoration: isCompleted
-                          ? TextDecoration.lineThrough
-                          : null,
+                          ? Colors.green.shade100
+                          : goal.color.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      goal.icon,
+                      style: const TextStyle(fontSize: 24),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        '${goal.currentAmount}/${goal.targetAmount}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: isCompleted
-                              ? Colors.green.shade600
-                              : goal.color,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: progress.clamp(0.0, 1.0),
-                          backgroundColor: Colors.grey.shade200,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            isCompleted ? Colors.green : goal.color,
+
+                  const SizedBox(width: 16),
+
+                  // 목표 정보
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal.title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: isCompleted
+                                ? Colors.grey.shade600
+                                : Colors.black87,
+                            decoration: isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          '${goal.currentAmount}/${goal.targetAmount}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isCompleted
+                                ? Colors.green.shade600
+                                : goal.color,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+
+                  const SizedBox(width: 12),
+
+                  // 진행 버튼
+                  if (!isCompleted)
+                    GestureDetector(
+                      onTap: () => _incrementGoalProgress(goal),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: goal.color.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: goal.color.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Icon(Icons.add, color: goal.color, size: 20),
+                      ),
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade100,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.green.shade300),
+                      ),
+                      child: Icon(
+                        Icons.check,
+                        color: Colors.green.shade600,
+                        size: 20,
+                      ),
+                    ),
                 ],
               ),
             ),
-
-            const SizedBox(width: 12),
-
-            // 진행 버튼
-            if (!isCompleted)
-              GestureDetector(
-                onTap: () => _incrementGoalProgress(goal),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: goal.color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: goal.color.withOpacity(0.3)),
-                  ),
-                  child: Icon(Icons.add, color: goal.color, size: 20),
-                ),
-              )
-            else
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.green.shade300),
-                ),
-                child: Icon(
-                  Icons.check,
-                  color: Colors.green.shade600,
-                  size: 20,
-                ),
-              ),
           ],
         ),
       ),
