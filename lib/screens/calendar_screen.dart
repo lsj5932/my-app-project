@@ -160,9 +160,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
           padding: const EdgeInsets.only(top: 10.0),
           child: Column(
             children: [
-              // 상단 캘린더 영역 (화면의 절반)
+              // 상단 캘린더 영역 (월간 뷰일 때 더 많은 공간 할당)
               Expanded(
-                flex: 1,
+                flex: _isWeeklyView ? 1 : 2,
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity! > 0) {
@@ -249,7 +249,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 color: Colors.grey.shade200,
                 margin: const EdgeInsets.symmetric(horizontal: 20),
               ),
-              // 하단 목표 추가 영역 (화면의 절반)
+              // 하단 목표 추가 영역 (월간 뷰일 때 적은 공간 할당)
               Expanded(
                 flex: _isWeeklyView ? 2 : 1,
                 child: _buildGoalAddSection(),
@@ -264,17 +264,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _buildCalendarHeader() {
     String headerText;
     if (_isWeeklyView) {
-      final endOfWeek = _currentWeekStart.add(const Duration(days: 6));
-      final startMonth = _currentWeekStart.month;
-      final endMonth = endOfWeek.month;
-
-      if (startMonth == endMonth) {
-        headerText =
-            '${_currentWeekStart.month}월 ${_currentWeekStart.day}일 - ${endOfWeek.day}일';
-      } else {
-        headerText =
-            '${_currentWeekStart.month}월 ${_currentWeekStart.day}일 - ${endMonth}월 ${endOfWeek.day}일';
-      }
+      // 주간 뷰에서는 년월만 표시
+      headerText = '${_currentWeekStart.year}년 ${_currentWeekStart.month}월';
     } else {
       headerText = '${_selectedDate.year}년 ${_selectedDate.month}월';
     }
@@ -284,26 +275,44 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 좌측: 월 표시
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(
-              headerText,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
+          // 좌측: 월 표시 (클릭 가능)
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isWeeklyView = !_isWeeklyView;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    headerText,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    _isWeeklyView ? Icons.expand_more : Icons.expand_less,
+                    color: Colors.grey.shade600,
+                    size: 16,
+                  ),
+                ],
               ),
             ),
           ),
@@ -313,7 +322,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: Theme.of(context).primaryColor,
+                color: Colors.black,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
@@ -348,12 +357,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _buildWeekdayHeader() {
     const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
         children: weekdays.map((day) {
           return Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 day,
                 textAlign: TextAlign.center,
@@ -563,18 +572,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Color _getDayColor(DateTime date, bool isToday, bool isSelected) {
-    if (isSelected) return Colors.blue.withValues(alpha: 0.2);
-    if (isToday) return Theme.of(context).primaryColor.withValues(alpha: 0.1);
+    if (isSelected) return Colors.black.withValues(alpha: 0.2);
+    if (isToday) return Colors.black.withValues(alpha: 0.1);
     if (date.weekday == 1) return Colors.red.withValues(alpha: 0.05);
-    if (date.weekday == 7) return Colors.blue.withValues(alpha: 0.05);
+    if (date.weekday == 7) return Colors.black.withValues(alpha: 0.05);
     return Colors.transparent;
   }
 
   Color _getDayTextColor(DateTime date, bool isToday, bool isSelected) {
-    if (isSelected) return Colors.blue;
-    if (isToday) return Theme.of(context).primaryColor;
+    if (isSelected) return Colors.black;
+    if (isToday) return Colors.black;
     if (date.weekday == 1) return Colors.red;
-    if (date.weekday == 7) return Colors.blue;
+    if (date.weekday == 7) return Colors.black;
     return Colors.black87;
   }
 

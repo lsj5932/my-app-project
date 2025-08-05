@@ -52,12 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(
-                  0,
-                  Icons.calendar_month_outlined,
-                  Icons.calendar_month,
-                  '캘린더',
-                ),
+                _buildNavItem(0, Icons.flag_outlined, Icons.flag, '할일'),
                 _buildNavItem(
                   1,
                   Icons.analytics_outlined,
@@ -91,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? Theme.of(context).primaryColor.withOpacity(0.1)
+              ? Colors.black.withOpacity(0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
@@ -100,9 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(
               isSelected ? filledIcon : outlinedIcon,
-              color: isSelected
-                  ? Theme.of(context).primaryColor
-                  : Colors.grey.shade600,
+              color: isSelected ? Colors.black : Colors.grey.shade600,
               size: 24,
             ),
             const SizedBox(height: 4),
@@ -111,9 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade600,
+                color: isSelected ? Colors.black : Colors.grey.shade600,
               ),
             ),
           ],

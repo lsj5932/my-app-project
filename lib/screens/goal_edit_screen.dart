@@ -22,6 +22,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
   final GoalService _goalService = GoalService();
   late final TextEditingController _goalController;
   late String _selectedIcon;
+  late Color _selectedColor;
   late String _repeatCycle;
   late String _targetAmount;
   late String _unit;
@@ -37,6 +38,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
     // 기존 목표 데이터로 초기화
     _goalController = TextEditingController(text: widget.goal.title);
     _selectedIcon = widget.goal.icon;
+    _selectedColor = widget.goal.color;
     _repeatCycle = widget.goal.repeatCycle;
     _targetAmount = widget.goal.targetAmount.toString();
     _unit = '회'; // 기본값
@@ -74,11 +76,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                Icon(
-                  Icons.edit,
-                  color: Theme.of(context).primaryColor,
-                  size: 28,
-                ),
+                Icon(Icons.edit, color: Colors.black, size: 28),
                 const SizedBox(width: 12),
                 const Text(
                   '목표 수정',
@@ -105,9 +103,12 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                     margin: const EdgeInsets.symmetric(horizontal: 20),
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
+                      color: Colors.black.withOpacity(0.05),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.blue.shade200, width: 1),
+                      border: Border.all(
+                        color: Colors.black.withOpacity(0.2),
+                        width: 1,
+                      ),
                     ),
                     child: Column(
                       children: [
@@ -134,6 +135,53 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                           ),
                         ),
 
+                        const SizedBox(height: 16),
+
+                        // 색상 선택
+                        GestureDetector(
+                          onTap: _showColorPicker,
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: _selectedColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.grey.shade300,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                const Text(
+                                  '색상 선택',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
                         const SizedBox(height: 20),
 
                         // 목표 입력 필드
@@ -148,13 +196,13 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide(
-                                color: Colors.blue.shade200,
+                                color: Colors.black.withOpacity(0.3),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide(
-                                color: Colors.blue.shade400,
+                                color: Colors.black,
                                 width: 2,
                               ),
                             ),
@@ -162,10 +210,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                               horizontal: 16,
                               vertical: 16,
                             ),
-                            prefixIcon: Icon(
-                              Icons.edit,
-                              color: Colors.blue.shade400,
-                            ),
+                            prefixIcon: Icon(Icons.edit, color: Colors.black),
                           ),
                           style: const TextStyle(
                             fontSize: 16,
@@ -244,7 +289,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                   child: ElevatedButton(
                     onPressed: _updateGoal,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade600,
+                      backgroundColor: Colors.black,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -289,7 +334,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: Colors.blue.shade600, size: 20),
+              Icon(icon, color: Colors.black, size: 20),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -358,10 +403,10 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.blue.shade100,
+              color: Colors.black.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(Icons.add, color: Colors.blue.shade600, size: 20),
+            child: Icon(Icons.add, color: Colors.black, size: 20),
           ),
         ),
       ],
@@ -383,10 +428,10 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: isSelected ? Colors.blue.shade600 : Colors.grey.shade100,
+              color: isSelected ? Colors.black : Colors.grey.shade100,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isSelected ? Colors.blue.shade600 : Colors.grey.shade300,
+                color: isSelected ? Colors.black : Colors.grey.shade300,
               ),
             ),
             child: Text(
@@ -451,6 +496,102 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                 });
                 Navigator.pop(context);
               },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showColorPicker() {
+    final List<Color> colors = [
+      Colors.red,
+      Colors.pink,
+      Colors.purple,
+      Colors.deepPurple,
+      Colors.indigo,
+      Colors.black,
+      Colors.lightBlue,
+      Colors.cyan,
+      Colors.teal,
+      Colors.green,
+      Colors.lightGreen,
+      Colors.lime,
+      Colors.yellow,
+      Colors.amber,
+      Colors.orange,
+      Colors.deepOrange,
+      Colors.brown,
+      Colors.grey,
+      Colors.blueGrey,
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        height: 300,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  '색상 선택',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Expanded(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 6,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: colors.length,
+                itemBuilder: (context, index) {
+                  final color = colors[index];
+                  final isSelected = _selectedColor == color;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedColor = color;
+                      });
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected ? Colors.white : Colors.transparent,
+                          width: 3,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 20,
+                            )
+                          : null,
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -526,12 +667,12 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: _selectedIcon == icons[index]
-                            ? Colors.blue.withOpacity(0.2)
+                            ? Colors.black.withOpacity(0.2)
                             : Colors.grey.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: _selectedIcon == icons[index]
-                              ? Colors.blue
+                              ? Colors.black
                               : Colors.transparent,
                           width: 2,
                         ),
@@ -585,7 +726,7 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
         startDate: startDate,
         endDate: _endDate,
         notificationTime: _notificationTime,
-        color: _getColorFromTitle(goalTitle),
+        color: _selectedColor,
       );
 
       await _goalService.updateGoal(updatedGoal);
@@ -654,18 +795,6 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
 
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
-
-  Color _getColorFromTitle(String title) {
-    if (title.contains('게임')) return Colors.orange;
-    if (title.contains('물')) return Colors.blue;
-    if (title.contains('러닝') || title.contains('달리기')) return Colors.purple;
-    if (title.contains('비타민')) return Colors.green;
-    if (title.contains('샐러드')) return Colors.teal;
-    if (title.contains('뉴스')) return Colors.red;
-    if (title.contains('청소')) return Colors.yellow;
-    if (title.contains('공부')) return Colors.indigo;
-    return Colors.grey;
   }
 
   @override

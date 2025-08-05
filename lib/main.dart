@@ -21,7 +21,7 @@ class TreeWinsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 244, 67, 54),
+          seedColor: Colors.black,
           brightness: Brightness.light,
         ),
         useMaterial3: true,
@@ -40,7 +40,7 @@ class TreeWinsApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
-            vertical: 12,
+            vertical: 16,
           ),
         ),
       ),

@@ -47,14 +47,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   '개발자에게 문의',
                   '버그 리포트 및 기능 제안',
                   Icons.email,
-                  Theme.of(context).primaryColor,
+                  Colors.black,
                   () => _showContactDialog(),
                 ),
                 _buildActionTile(
                   '개인정보 처리방침',
                   '개인정보 수집 및 이용에 대한 안내',
                   Icons.privacy_tip,
-                  Theme.of(context).primaryColor,
+                  Colors.black,
                   () => _showPrivacyDialog(),
                 ),
               ]),
@@ -75,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).primaryColor,
+              color: Colors.black,
             ),
           ),
         ),
@@ -86,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildInfoTile(String title, String subtitle, IconData icon) {
     return ListTile(
-      leading: Icon(icon, color: Theme.of(context).primaryColor),
+      leading: Icon(icon, color: Colors.black),
       title: Text(title),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right, color: Colors.grey),
@@ -148,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => AlertDialog(
         title: const Row(
           children: [
-            Icon(Icons.email, color: Colors.blue),
+            Icon(Icons.email, color: Colors.black),
             SizedBox(width: 8),
             Text('개발자 문의'),
           ],

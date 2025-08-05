@@ -72,7 +72,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             icon: const Icon(Icons.add),
             label: const Text('첫 번째 승리 기록하기'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).primaryColor,
+              backgroundColor: Colors.black,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
@@ -112,7 +112,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           Icon(
                             Icons.calendar_today,
                             size: 20,
-                            color: Theme.of(context).primaryColor,
+                            color: Colors.black,
                           ),
                           const SizedBox(width: 8),
                           Text(

@@ -293,7 +293,7 @@ class _TodayScreenState extends State<TodayScreen> {
         // 헤더
         Row(
           children: [
-            Icon(Icons.edit, color: Colors.blue.shade600, size: 20),
+            Icon(Icons.edit, color: Colors.black, size: 20),
             const SizedBox(width: 8),
             const Text(
               '목표 입력',
@@ -309,10 +309,10 @@ class _TodayScreenState extends State<TodayScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade100,
+                  color: Colors.black.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.add, color: Colors.blue.shade600, size: 20),
+                child: Icon(Icons.add, color: Colors.black, size: 20),
               ),
             ),
           ],
@@ -339,7 +339,7 @@ class _TodayScreenState extends State<TodayScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
-                              color: Colors.blue.shade400,
+                              color: Colors.black,
                               width: 2,
                             ),
                           ),
@@ -405,10 +405,10 @@ class _TodayScreenState extends State<TodayScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade100,
+                  color: Colors.black.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.edit, color: Colors.blue.shade600, size: 20),
+                child: Icon(Icons.edit, color: Colors.black, size: 20),
               ),
             ),
           ],
@@ -530,7 +530,7 @@ class _TodayScreenState extends State<TodayScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.analytics, color: Colors.blue.shade600, size: 20),
+              Icon(Icons.analytics, color: Colors.black, size: 20),
               const SizedBox(width: 8),
               const Text(
                 '오늘의 진행률',
@@ -563,7 +563,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.blue.shade600,
+                      color: Colors.black,
                     ),
                   ),
                 ],
@@ -573,7 +573,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 value: progress,
                 backgroundColor: Colors.grey.shade200,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  progress >= 1.0 ? Colors.green : Colors.blue.shade600,
+                  progress >= 1.0 ? Colors.green : Colors.black,
                 ),
                 minHeight: 8,
               ),
@@ -622,7 +622,7 @@ class _TodayScreenState extends State<TodayScreen> {
         child: ElevatedButton(
           onPressed: _saveAndExitInputMode,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue.shade600,
+            backgroundColor: Colors.black,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(

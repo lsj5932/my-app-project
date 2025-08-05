@@ -69,7 +69,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.analytics, color: Theme.of(context).primaryColor),
+                Icon(Icons.analytics, color: Colors.black),
                 const SizedBox(width: 8),
                 Text(
                   '전체 개요',
@@ -184,7 +184,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.trending_up, color: Theme.of(context).primaryColor),
+                Icon(Icons.trending_up, color: Colors.black),
                 const SizedBox(width: 8),
                 Text(
                   '달성률',
@@ -202,16 +202,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     _statistics.completionRateText,
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).primaryColor,
+                      color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: _statistics.completionRate,
                     backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Theme.of(context).primaryColor,
-                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                     minHeight: 8,
                   ),
                   const SizedBox(height: 8),
@@ -239,7 +237,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.bar_chart, color: Theme.of(context).primaryColor),
+                  Icon(Icons.bar_chart, color: Colors.black),
                   const SizedBox(width: 8),
                   Text(
                     '월별 통계',
@@ -274,7 +272,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.bar_chart, color: Theme.of(context).primaryColor),
+                Icon(Icons.bar_chart, color: Colors.black),
                 const SizedBox(width: 8),
                 Text(
                   '월별 통계',
