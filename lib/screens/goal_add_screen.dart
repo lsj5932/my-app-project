@@ -17,7 +17,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   String _selectedIcon = '🎯';
   String _repeatCycle = '매일';
   String _targetAmount = '1';
-  String _startDate = '오늘';
+  String _startDate = '';
   String _endDate = '미설정';
   String _notificationTime = '미설정';
   Color _selectedColor = Colors.black;
@@ -48,14 +48,14 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
 
           // 헤더
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             child: Row(
               children: [
                 // 좌측: 타이틀
                 const Text(
                   '목표 추가',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
                   ),
@@ -89,8 +89,8 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                 children: [
                   // 목표 입력 카드
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(24),
+                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: _selectedColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
@@ -105,7 +105,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                         GestureDetector(
                           onTap: _showIconPicker,
                           child: Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(8),
                             child: Text(
                               _selectedIcon,
                               style: const TextStyle(fontSize: 48),
@@ -113,7 +113,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 0),
 
                         // 목표 입력 필드 (하단)
                         TextField(
@@ -410,6 +410,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   }
 
   Widget _buildDateSelector(String value, VoidCallback onTap) {
+    String displayText = value.isEmpty ? '날짜 선택' : value;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -420,11 +421,11 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
           border: Border.all(color: Colors.grey.shade300),
         ),
         child: Text(
-          value,
+          displayText,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: value == '미설정' ? Colors.grey.shade500 : Colors.black87,
+            color: value.isEmpty ? Colors.grey.shade500 : Colors.black87,
           ),
         ),
       ),
@@ -432,33 +433,44 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   }
 
   void _showStartDateDialog() {
+    DateTime selectedDate = DateTime.now();
+    if (_startDate.isNotEmpty) {
+      try {
+        final parts = _startDate.split('-');
+        selectedDate = DateTime(
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+          int.parse(parts[2]),
+        );
+      } catch (e) {
+        selectedDate = DateTime.now();
+      }
+    }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('시작 날짜 선택'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('오늘'),
-              onTap: () {
-                setState(() {
-                  _startDate = '오늘';
-                });
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('내일'),
-              onTap: () {
-                setState(() {
-                  _startDate = '내일';
-                });
-                Navigator.pop(context);
-              },
-            ),
-          ],
+        content: SizedBox(
+          width: double.maxFinite,
+          child: CalendarDatePicker(
+            initialDate: selectedDate,
+            firstDate: DateTime.now().subtract(const Duration(days: 365)),
+            lastDate: DateTime.now().add(const Duration(days: 365)),
+            onDateChanged: (date) {
+              setState(() {
+                _startDate = _formatDate(date);
+              });
+              Navigator.pop(context);
+            },
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+        ],
       ),
     );
   }
@@ -651,12 +663,10 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
 
       // 시작 날짜를 올바른 형식으로 변환
       String startDate;
-      if (_startDate == '오늘') {
+      if (_startDate.isEmpty) {
         startDate = _formatDate(DateTime.now());
-      } else if (_startDate == '내일') {
-        startDate = _formatDate(DateTime.now().add(const Duration(days: 1)));
       } else {
-        startDate = _formatDate(DateTime.now());
+        startDate = _startDate;
       }
 
       final goal = Goal(

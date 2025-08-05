@@ -73,24 +73,38 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
 
           // 헤더
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             child: Row(
               children: [
-                Icon(Icons.edit, color: Colors.black, size: 28),
-                const SizedBox(width: 12),
+                // 좌측: 타이틀
                 const Text(
                   '목표 수정',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
+                  ),
+                ),
+                const Spacer(),
+                // 우측: 취소 버튼
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.close,
+                      color: Colors.grey.shade600,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 30),
 
           // 스크롤 가능한 컨텐츠 영역
           Expanded(
@@ -100,34 +114,23 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                 children: [
                   // 목표 입력 카드
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
-                    padding: const EdgeInsets.all(24),
+                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.05),
+                      color: _selectedColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.black.withOpacity(0.2),
+                        color: _selectedColor.withOpacity(0.3),
                         width: 1,
                       ),
                     ),
                     child: Column(
                       children: [
-                        // 아이콘 선택
+                        // 아이콘 선택 (상단)
                         GestureDetector(
                           onTap: _showIconPicker,
                           child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
+                            padding: const EdgeInsets.all(8),
                             child: Text(
                               _selectedIcon,
                               style: const TextStyle(fontSize: 48),
@@ -135,85 +138,28 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 0),
 
-                        // 색상 선택
-                        GestureDetector(
-                          onTap: _showColorPicker,
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                    color: _selectedColor,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.grey.shade300,
-                                      width: 2,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                const Text(
-                                  '색상 선택',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // 목표 입력 필드
+                        // 목표 입력 필드 (하단)
                         TextField(
                           controller: _goalController,
+                          textAlign: TextAlign.center,
                           decoration: InputDecoration(
-                            hintText: '목표를 입력하세요 (예: 물 마시기, 공부하기)',
-                            hintStyle: TextStyle(
-                              color: Colors.grey.shade500,
-                              fontSize: 16,
+                            hintText: '목표를 입력하세요',
+                            hintStyle: const TextStyle(
+                              color: Color(0xFF999999),
+                              fontSize: 24,
                             ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                color: Colors.black.withOpacity(0.3),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                color: Colors.black,
-                                width: 2,
-                              ),
-                            ),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 16,
                             ),
-                            prefixIcon: Icon(Icons.edit, color: Colors.black),
                           ),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 24,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -228,25 +174,122 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        _buildSettingCard(
-                          '목표량',
-                          _buildTargetAmountCounter(),
-                          Icons.track_changes,
+                        // 목표량
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.track_changes,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  '목표량',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildTargetAmountCounter(),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        _buildSettingCard(
-                          '반복 주기',
-                          _buildRepeatCycleToggle(),
-                          Icons.repeat,
+                        const SizedBox(height: 24),
+
+                        // 반복 주기
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.repeat,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  '반복 주기',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildRepeatCycleToggle(),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        _buildSettingCard(
-                          '시작 날짜',
-                          _buildDateSelector(
-                            _startDate,
-                            () => _showStartDateDialog(),
-                          ),
-                          Icons.calendar_today,
+                        const SizedBox(height: 24),
+
+                        // 색상 선택
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.palette,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  '색상 선택',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildColorSelector(),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+
+                        // 시작 날짜
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  '시작 날짜',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildDateSelector(
+                              _startDate,
+                              () => _showStartDateDialog(),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -256,98 +299,27 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
             ),
           ),
 
-          // 하단 버튼들
+          // 저장 버튼
           Container(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                // 삭제 버튼
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _deleteGoal,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red.shade600,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      '삭제',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+            width: double.infinity,
+            margin: const EdgeInsets.all(20),
+            child: ElevatedButton(
+              onPressed: _updateGoal,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(width: 12),
-                // 수정 버튼
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: _updateGoal,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      '수정',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                elevation: 0,
+              ),
+              child: const Text(
+                '목표 수정하기',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSettingCard(String title, Widget content, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: Colors.black, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          content,
         ],
       ),
     );
@@ -447,58 +419,83 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
     );
   }
 
+  Widget _buildColorSelector() {
+    return GestureDetector(
+      onTap: _showColorPicker,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: _selectedColor,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.grey.shade300, width: 2),
+        ),
+      ),
+    );
+  }
+
   Widget _buildDateSelector(String currentDate, VoidCallback onTap) {
+    String displayText = currentDate.isEmpty ? '날짜 선택' : currentDate;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade200),
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey.shade300),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              currentDate,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
-          ],
+        child: Text(
+          displayText,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: currentDate.isEmpty ? Colors.grey.shade500 : Colors.black87,
+          ),
         ),
       ),
     );
   }
 
   void _showStartDateDialog() {
+    DateTime selectedDate = DateTime.now();
+    if (_startDate.isNotEmpty) {
+      try {
+        final parts = _startDate.split('-');
+        selectedDate = DateTime(
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+          int.parse(parts[2]),
+        );
+      } catch (e) {
+        selectedDate = DateTime.now();
+      }
+    }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('시작 날짜 선택'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('오늘'),
-              onTap: () {
-                setState(() {
-                  _startDate = '오늘';
-                });
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('내일'),
-              onTap: () {
-                setState(() {
-                  _startDate = '내일';
-                });
-                Navigator.pop(context);
-              },
-            ),
-          ],
+        content: SizedBox(
+          width: double.maxFinite,
+          child: CalendarDatePicker(
+            initialDate: selectedDate,
+            firstDate: DateTime.now().subtract(const Duration(days: 365)),
+            lastDate: DateTime.now().add(const Duration(days: 365)),
+            onDateChanged: (date) {
+              setState(() {
+                _startDate = _formatDate(date);
+              });
+              Navigator.pop(context);
+            },
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+        ],
       ),
     );
   }
@@ -709,12 +706,10 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
 
       // 시작 날짜를 올바른 형식으로 변환
       String startDate;
-      if (_startDate == '오늘') {
+      if (_startDate.isEmpty) {
         startDate = _formatDate(DateTime.now());
-      } else if (_startDate == '내일') {
-        startDate = _formatDate(DateTime.now().add(const Duration(days: 1)));
       } else {
-        startDate = _formatDate(DateTime.now());
+        startDate = _startDate;
       }
 
       final updatedGoal = Goal(
