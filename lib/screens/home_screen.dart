@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'today_screen.dart';
 import 'calendar_screen.dart';
 import 'statistics_screen.dart';
 import 'settings_screen.dart';
-import 'goal_add_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,9 +13,14 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    const TodayScreen(),
-    const CalendarScreen(),
+  List<Widget> get _screens => [
+    CalendarScreen(
+      onRefresh: () {
+        setState(() {
+          // 캘린더 화면 새로고침을 위해 상태 업데이트
+        });
+      },
+    ),
     const StatisticsScreen(),
     const SettingsScreen(),
   ];
@@ -49,21 +52,19 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.today_outlined, Icons.today, '오늘'),
                 _buildNavItem(
-                  1,
+                  0,
                   Icons.calendar_month_outlined,
                   Icons.calendar_month,
                   '캘린더',
                 ),
-                _buildAddGoalButton(),
                 _buildNavItem(
-                  2,
+                  1,
                   Icons.analytics_outlined,
                   Icons.analytics,
                   '통계',
                 ),
-                _buildNavItem(3, Icons.settings_outlined, Icons.settings, '설정'),
+                _buildNavItem(2, Icons.settings_outlined, Icons.settings, '설정'),
               ],
             ),
           ),
@@ -118,45 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildAddGoalButton() {
-    return GestureDetector(
-      onTap: () {
-        _showGoalAddDialog();
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add, color: Theme.of(context).primaryColor, size: 24),
-            const SizedBox(height: 4),
-            Text(
-              '목표 추가',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).primaryColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showGoalAddDialog() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const GoalAddScreen(),
     );
   }
 }

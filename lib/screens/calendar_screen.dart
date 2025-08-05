@@ -3,9 +3,13 @@ import '../models/victory_day.dart';
 import '../models/goal.dart';
 import '../services/storage_service.dart';
 import '../services/goal_service.dart';
+import 'goal_add_screen.dart';
+import 'goal_edit_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  final VoidCallback? onRefresh;
+
+  const CalendarScreen({super.key, this.onRefresh});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -15,8 +19,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
   final StorageService _storageService = StorageService();
   final GoalService _goalService = GoalService();
   DateTime _selectedDate = DateTime.now();
+  DateTime? _selectedDay;
+  bool _isWeeklyView = true;
   Map<String, VictoryDay> _victoryDays = {};
   List<Goal> _goals = [];
+  DateTime _currentWeekStart = DateTime.now().subtract(
+    Duration(days: DateTime.now().weekday % 7),
+  );
 
   @override
   void initState() {
@@ -24,13 +33,62 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _loadData();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 위젯이 다시 빌드될 때마다 데이터 새로고침
+    _loadData();
+  }
+
   Future<void> _loadData() async {
-    final data = await _storageService.loadAllVictoryDays();
-    final goals = await _goalService.loadGoals();
-    setState(() {
-      _victoryDays = data;
-      _goals = goals;
-    });
+    try {
+      print('=== Loading Data ===');
+      final data = await _storageService.loadAllVictoryDays();
+      final goals = await _goalService.loadGoals();
+
+      print('Raw data from storage: $data');
+      print('Loaded ${data.length} victory days');
+      print('Loaded ${goals.length} goals');
+
+      if (data.isNotEmpty) {
+        print('VictoryDay dates: ${data.keys.toList()}');
+        // 각 VictoryDay의 상세 정보 출력
+        data.forEach((date, victoryDay) {
+          print('Date: $date, Todos: ${victoryDay.todos.length}');
+          for (final todo in victoryDay.todos) {
+            print('  - ${todo.text} (done: ${todo.done})');
+          }
+        });
+      } else {
+        print('No victory days found in storage');
+      }
+
+      if (goals.isNotEmpty) {
+        print('Goal dates: ${goals.map((g) => g.startDate).toList()}');
+        goals.forEach((goal) {
+          print('Goal: ${goal.title} (${goal.startDate})');
+        });
+      } else {
+        print('No goals found in storage');
+      }
+
+      setState(() {
+        _victoryDays = data;
+        _goals = goals;
+      });
+
+      // 선택된 날짜가 있으면 해당 날짜의 목표 목록을 다시 빌드
+      if (_selectedDay != null) {
+        print('Selected day exists, rebuilding goal section...');
+        // setState를 한 번 더 호출하여 목표 목록을 새로고침
+        setState(() {});
+      }
+
+      print('=== Data Loading Complete ===');
+    } catch (e) {
+      print('Error loading data: $e');
+      print('Stack trace: ${StackTrace.current}');
+    }
   }
 
   void _goToPreviousMonth() {
@@ -39,10 +97,58 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
+  void _goToPreviousWeek() {
+    setState(() {
+      _currentWeekStart = _currentWeekStart.subtract(const Duration(days: 7));
+    });
+  }
+
+  void _goToNextWeek() {
+    setState(() {
+      _currentWeekStart = _currentWeekStart.add(const Duration(days: 7));
+    });
+  }
+
   void _goToNextMonth() {
     setState(() {
       _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1);
     });
+  }
+
+  void _selectDay(DateTime date) {
+    print('=== Selecting Day ===');
+    print('Selected day: ${_formatDate(date)}');
+    print('Selected day object: $date');
+    print('Available victory days: ${_victoryDays.keys.toList()}');
+
+    // 선택된 날짜의 VictoryDay 데이터 확인
+    final dateKey = _formatDate(date);
+    print('Looking for date key: $dateKey');
+
+    final victoryDay = _victoryDays[dateKey];
+    if (victoryDay != null) {
+      print(
+        'Found VictoryDay for $dateKey with ${victoryDay.todos.length} todos',
+      );
+      for (final todo in victoryDay.todos) {
+        print('  Todo: ${todo.text} (done: ${todo.done})');
+      }
+    } else {
+      print('No VictoryDay found for $dateKey');
+      print('Available keys: ${_victoryDays.keys.toList()}');
+
+      // 날짜 형식 확인
+      print('Checking date format...');
+      final testDate = DateTime.now();
+      print('Today formatted: ${_formatDate(testDate)}');
+      print('Selected date formatted: $dateKey');
+    }
+
+    setState(() {
+      _selectedDay = date;
+    });
+
+    print('=== Day Selection Complete ===');
   }
 
   @override
@@ -60,24 +166,51 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity! > 0) {
-                      // 오른쪽으로 스와이프 (이전 달)
-                      _goToPreviousMonth();
+                      // 오른쪽으로 스와이프
+                      if (_isWeeklyView) {
+                        _goToPreviousWeek();
+                      } else {
+                        _goToPreviousMonth();
+                      }
                     } else if (details.primaryVelocity! < 0) {
-                      // 왼쪽으로 스와이프 (다음 달)
-                      _goToNextMonth();
+                      // 왼쪽으로 스와이프
+                      if (_isWeeklyView) {
+                        _goToNextWeek();
+                      } else {
+                        _goToNextMonth();
+                      }
+                    }
+                  },
+                  onVerticalDragEnd: (details) {
+                    if (details.primaryVelocity! < 0) {
+                      // 아래로 스와이프 (월간 뷰로 전환)
+                      setState(() {
+                        _isWeeklyView = false;
+                      });
+                    } else if (details.primaryVelocity! > 0) {
+                      // 위로 스와이프 (주간 뷰로 전환)
+                      setState(() {
+                        _isWeeklyView = true;
+                      });
                     }
                   },
                   child: Column(
                     children: [
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 400),
                         transitionBuilder:
                             (Widget child, Animation<double> animation) {
                               return SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(1.0, 0.0),
-                                  end: Offset.zero,
-                                ).animate(animation),
+                                position:
+                                    Tween<Offset>(
+                                      begin: const Offset(1.0, 0.0),
+                                      end: Offset.zero,
+                                    ).animate(
+                                      CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeInOut,
+                                      ),
+                                    ),
                                 child: child,
                               );
                             },
@@ -86,14 +219,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       _buildWeekdayHeader(),
                       Expanded(
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
+                          duration: const Duration(milliseconds: 500),
                           transitionBuilder:
                               (Widget child, Animation<double> animation) {
                                 return SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(1.0, 0.0),
-                                    end: Offset.zero,
-                                  ).animate(animation),
+                                  position:
+                                      Tween<Offset>(
+                                        begin: const Offset(0.0, -1.0),
+                                        end: Offset.zero,
+                                      ).animate(
+                                        CurvedAnimation(
+                                          parent: animation,
+                                          curve: Curves.easeInOut,
+                                        ),
+                                      ),
                                   child: child,
                                 );
                               },
@@ -111,7 +250,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 20),
               ),
               // 하단 목표 추가 영역 (화면의 절반)
-              Expanded(flex: 1, child: _buildGoalAddSection()),
+              Expanded(
+                flex: _isWeeklyView ? 2 : 1,
+                child: _buildGoalAddSection(),
+              ),
             ],
           ),
         ),
@@ -120,28 +262,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildCalendarHeader() {
+    String headerText;
+    if (_isWeeklyView) {
+      final endOfWeek = _currentWeekStart.add(const Duration(days: 6));
+      final startMonth = _currentWeekStart.month;
+      final endMonth = endOfWeek.month;
+
+      if (startMonth == endMonth) {
+        headerText =
+            '${_currentWeekStart.month}월 ${_currentWeekStart.day}일 - ${endOfWeek.day}일';
+      } else {
+        headerText =
+            '${_currentWeekStart.month}월 ${_currentWeekStart.day}일 - ${endMonth}월 ${endOfWeek.day}일';
+      }
+    } else {
+      headerText = '${_selectedDate.year}년 ${_selectedDate.month}월';
+    }
+
     return Container(
       padding: const EdgeInsets.all(20.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.chevron_left, size: 20),
-              onPressed: _goToPreviousMonth,
-            ),
-          ),
+          // 좌측: 월 표시
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: BoxDecoration(
@@ -156,7 +299,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ],
             ),
             child: Text(
-              '${_selectedDate.year}년 ${_selectedDate.month}월',
+              headerText,
               style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -164,21 +307,37 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.chevron_right, size: 20),
-              onPressed: _goToNextMonth,
+          // 우측: 목표 추가 버튼
+          GestureDetector(
+            onTap: _showGoalAddDialog,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, color: Colors.white, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    '목표 추가',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -216,6 +375,96 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildCalendar() {
+    if (_isWeeklyView) {
+      return _buildWeeklyCalendar();
+    } else {
+      return _buildMonthlyCalendar();
+    }
+  }
+
+  Widget _buildWeeklyCalendar() {
+    // 현재 선택된 주를 표시
+    final startOfWeek = _currentWeekStart;
+
+    return GridView.builder(
+      padding: const EdgeInsets.all(16.0),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 7,
+        childAspectRatio: 1,
+      ),
+      itemCount: 7, // 1주일만
+      itemBuilder: (context, index) {
+        final date = startOfWeek.add(Duration(days: index));
+        final dateKey = _formatDate(date);
+        final victoryDay = _victoryDays[dateKey];
+        final isToday = _isToday(date);
+        final isSelected =
+            _selectedDay != null &&
+            _selectedDay!.year == date.year &&
+            _selectedDay!.month == date.month &&
+            _selectedDay!.day == date.day;
+
+        return GestureDetector(
+          onTap: () => _selectDay(date),
+          child: Container(
+            margin: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: isSelected
+                    ? Colors.blue
+                    : isToday
+                    ? Theme.of(context).primaryColor
+                    : Colors.grey.shade200,
+                width: isSelected
+                    ? 3
+                    : isToday
+                    ? 2
+                    : 1,
+              ),
+              borderRadius: BorderRadius.circular(8),
+              color: _getDayColor(date, isToday, isSelected),
+            ),
+            child: Column(
+              children: [
+                // 날짜를 상단 가운데에 작게 배치
+                Container(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    date.day.toString(),
+                    style: TextStyle(
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : isToday
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: _getDayTextColor(date, isToday, isSelected),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                // 이모지 공간을 더 크게 확보
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    child: victoryDay != null && victoryDay.todos.isNotEmpty
+                        ? Center(
+                            child: Text(
+                              victoryDay.statusIcon,
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMonthlyCalendar() {
     final daysInMonth = DateTime(
       _selectedDate.year,
       _selectedDate.month + 1,
@@ -247,20 +496,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final dateKey = _formatDate(date);
         final victoryDay = _victoryDays[dateKey];
         final isToday = _isToday(date);
+        final isSelected =
+            _selectedDay != null &&
+            _selectedDay!.year == date.year &&
+            _selectedDay!.month == date.month &&
+            _selectedDay!.day == date.day;
 
         return GestureDetector(
-          onTap: () => _showDayDetails(date, victoryDay),
+          onTap: () => _selectDay(date),
           child: Container(
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               border: Border.all(
-                color: isToday
+                color: isSelected
+                    ? Colors.blue
+                    : isToday
                     ? Theme.of(context).primaryColor
                     : Colors.grey.shade200,
-                width: isToday ? 2 : 1,
+                width: isSelected
+                    ? 3
+                    : isToday
+                    ? 2
+                    : 1,
               ),
               borderRadius: BorderRadius.circular(8),
-              color: _getDayColor(date, isToday),
+              color: _getDayColor(date, isToday, isSelected),
             ),
             child: Column(
               children: [
@@ -270,8 +530,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Text(
                     day.toString(),
                     style: TextStyle(
-                      fontWeight: isToday ? FontWeight.w600 : FontWeight.w400,
-                      color: _getDayTextColor(date, isToday),
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : isToday
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: _getDayTextColor(date, isToday, isSelected),
                       fontSize: 12,
                     ),
                   ),
@@ -298,14 +562,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Color _getDayColor(DateTime date, bool isToday) {
+  Color _getDayColor(DateTime date, bool isToday, bool isSelected) {
+    if (isSelected) return Colors.blue.withValues(alpha: 0.2);
     if (isToday) return Theme.of(context).primaryColor.withValues(alpha: 0.1);
     if (date.weekday == 1) return Colors.red.withValues(alpha: 0.05);
     if (date.weekday == 7) return Colors.blue.withValues(alpha: 0.05);
     return Colors.transparent;
   }
 
-  Color _getDayTextColor(DateTime date, bool isToday) {
+  Color _getDayTextColor(DateTime date, bool isToday, bool isSelected) {
+    if (isSelected) return Colors.blue;
     if (isToday) return Theme.of(context).primaryColor;
     if (date.weekday == 1) return Colors.red;
     if (date.weekday == 7) return Colors.blue;
@@ -324,78 +590,82 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildGoalAddSection() {
+    String sectionTitle = '목표 목록';
+    List<Goal> goalsToShow = _goals;
+
+    if (_selectedDay != null) {
+      final selectedDateKey = _formatDate(_selectedDay!);
+      final victoryDay = _victoryDays[selectedDateKey];
+      sectionTitle = '${_selectedDay!.month}월 ${_selectedDay!.day}일 목표';
+
+      print('=== Building Goal Section ===');
+      print('Selected day: $_selectedDay');
+      print('Selected date key: $selectedDateKey');
+      print('Available victory days: ${_victoryDays.keys.toList()}');
+      print('VictoryDay for selected date: $victoryDay');
+      print('VictoryDay todos count: ${victoryDay?.todos.length ?? 0}');
+      print(
+        'Available goals: ${_goals.map((g) => '${g.title} (${g.startDate})').toList()}',
+      );
+
+      // 해당 날짜의 Goal 데이터와 VictoryDay 데이터를 모두 표시
+      List<Goal> selectedDateGoals = [];
+
+      // 1. 해당 날짜에 등록된 Goal 데이터 찾기
+      for (final goal in _goals) {
+        if (goal.startDate == selectedDateKey) {
+          selectedDateGoals.add(goal);
+          print('Found Goal: ${goal.title}');
+        }
+      }
+
+      // 2. VictoryDay 데이터를 Goal 형태로 변환
+      if (victoryDay != null && victoryDay.todos.isNotEmpty) {
+        for (final todo in victoryDay.todos) {
+          // 이미 Goal에 있는지 확인
+          bool exists = selectedDateGoals.any((g) => g.title == todo.text);
+          if (!exists) {
+            selectedDateGoals.add(
+              Goal(
+                id: todo.text,
+                title: todo.text,
+                icon: todo.done ? '✅' : '⭕',
+                targetAmount: 1,
+                currentAmount: todo.done ? 1 : 0,
+                repeatCycle: '일회성',
+                startDate: selectedDateKey,
+                endDate: selectedDateKey,
+                notificationTime: '',
+                color: todo.done ? Colors.green : Colors.grey,
+              ),
+            );
+            print('Added VictoryDay todo as Goal: ${todo.text}');
+          }
+        }
+      }
+
+      goalsToShow = selectedDateGoals;
+
+      print(
+        'Final goals to show: ${goalsToShow.map((g) => '${g.title} (${g.icon})').toList()}',
+      );
+      print('=== End Building Goal Section ===');
+    }
+
     return Container(
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.add_task,
-                color: Theme.of(context).primaryColor,
-                size: 24,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '목표 목록',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+          // 목표 목록
           Expanded(
-            child: _goals.isEmpty
-                ? Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.grey.shade200, width: 1),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.flag_outlined,
-                              size: 48,
-                              color: Colors.grey.shade400,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              '등록된 목표가 없습니다',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.grey.shade600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '목표 추가 버튼을 눌러\n새로운 목표를 등록해보세요',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.shade500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
+            child: goalsToShow.isEmpty
+                ? _buildEmptyState()
                 : ListView.builder(
-                    itemCount: _goals.length,
+                    itemCount: goalsToShow.length,
                     itemBuilder: (context, index) {
-                      final goal = _goals[index];
-                      return _buildGoalItem(goal);
+                      final goal = goalsToShow[index];
+                      return _buildGoalCard(goal);
                     },
                   ),
           ),
@@ -404,47 +674,179 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildGoalItem(Goal goal) {
+  Widget _buildEmptyState() {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: goal.color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: goal.color.withOpacity(0.3), width: 1),
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200, width: 1),
       ),
-      child: Row(
-        children: [
-          Icon(_getIconData(goal.icon), color: goal.color, size: 24),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              goal.title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                _selectedDay != null ? Icons.event_busy : Icons.flag_outlined,
+                size: 48,
+                color: Colors.grey.shade400,
               ),
             ),
-          ),
-          Text(
-            '${goal.currentAmount}/${goal.targetAmount}',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: goal.color,
+            const SizedBox(height: 20),
+            Text(
+              _selectedDay != null ? '해당 날짜에 기록이 없습니다' : '등록된 목표가 없습니다',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade700,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          IconButton(
-            onPressed: () => _incrementGoalProgress(goal),
-            icon: Icon(Icons.add, color: goal.color, size: 20),
-            style: IconButton.styleFrom(
-              backgroundColor: goal.color.withOpacity(0.1),
-              padding: const EdgeInsets.all(8),
+            const SizedBox(height: 8),
+            Text(
+              _selectedDay != null
+                  ? '다른 날짜를 선택하거나\n목표를 추가해보세요'
+                  : '목표 추가 버튼을 눌러\n새로운 목표를 등록해보세요',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade500,
+                height: 1.4,
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoalCard(Goal goal) {
+    final progress = goal.currentAmount / goal.targetAmount;
+    final isCompleted = progress >= 1.0;
+
+    return GestureDetector(
+      onTap: () => _showGoalEditDialog(goal),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isCompleted
+                ? Colors.green.shade200
+                : goal.color.withOpacity(0.3),
+            width: 1,
           ),
-        ],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // 아이콘
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isCompleted
+                    ? Colors.green.shade100
+                    : goal.color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(goal.icon, style: const TextStyle(fontSize: 24)),
+            ),
+
+            const SizedBox(width: 16),
+
+            // 목표 정보
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    goal.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: isCompleted
+                          ? Colors.grey.shade600
+                          : Colors.black87,
+                      decoration: isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        '${goal.currentAmount}/${goal.targetAmount}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isCompleted
+                              ? Colors.green.shade600
+                              : goal.color,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          backgroundColor: Colors.grey.shade200,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            isCompleted ? Colors.green : goal.color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 12),
+
+            // 진행 버튼
+            if (!isCompleted)
+              GestureDetector(
+                onTap: () => _incrementGoalProgress(goal),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: goal.color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: goal.color.withOpacity(0.3)),
+                  ),
+                  child: Icon(Icons.add, color: goal.color, size: 20),
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.green.shade300),
+                ),
+                child: Icon(
+                  Icons.check,
+                  color: Colors.green.shade600,
+                  size: 20,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -472,6 +874,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  void _showGoalAddDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => GoalAddScreen(
+        onGoalSaved: () {
+          // 목표 저장 후 캘린더 화면 새로고침
+          _loadData();
+        },
+      ),
+    );
+  }
+
+  void _showGoalEditDialog(Goal goal) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => GoalEditScreen(
+        goal: goal,
+        onGoalUpdated: () {
+          // 목표 수정 후 캘린더 화면 새로고침
+          _loadData();
+        },
+        onGoalDeleted: () {
+          // 목표 삭제 후 캘린더 화면 새로고침
+          _loadData();
+        },
+      ),
+    );
+  }
+
   void _incrementGoalProgress(Goal goal) {
     if (goal.currentAmount < goal.targetAmount) {
       setState(() {
@@ -485,125 +920,5 @@ class _CalendarScreenState extends State<CalendarScreen> {
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
     }
-  }
-
-  void _showDayDetails(DateTime date, VictoryDay? victoryDay) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            Icon(Icons.calendar_today, color: Theme.of(context).primaryColor),
-            const SizedBox(width: 8),
-            Text('${date.month}월 ${date.day}일'),
-          ],
-        ),
-        content: victoryDay != null && victoryDay.todos.isNotEmpty
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text('상태: ${victoryDay.statusIcon}'),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${victoryDay.completedCount}/${victoryDay.todos.length} 완료',
-                        style: TextStyle(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  ...victoryDay.todos.map(
-                    (todo) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Icon(
-                            todo.done
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
-                            color: todo.done ? Colors.green : Colors.grey,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              todo.text,
-                              style: TextStyle(
-                                decoration: todo.done
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                                color: todo.done ? Colors.grey : null,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (victoryDay.note != null &&
-                      victoryDay.note!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.note,
-                                size: 16,
-                                color: Colors.grey,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '메모',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            victoryDay.note!,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.event_busy, size: 48, color: Colors.grey.shade400),
-                  const SizedBox(height: 8),
-                  Text(
-                    '해당 날짜에 기록이 없습니다.',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('닫기'),
-          ),
-        ],
-      ),
-    );
   }
 }

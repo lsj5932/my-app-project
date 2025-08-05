@@ -59,6 +59,23 @@ class GoalService {
     }
   }
 
+  Future<void> updateGoal(Goal updatedGoal) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final goals = await loadGoals();
+
+      final goalIndex = goals.indexWhere((g) => g.id == updatedGoal.id);
+      if (goalIndex != -1) {
+        goals[goalIndex] = updatedGoal;
+        final goalsJson = goals.map((g) => g.toJson()).toList();
+        await prefs.setString(_key, jsonEncode(goalsJson));
+      }
+    } catch (e) {
+      debugPrint('Error updating goal: $e');
+      rethrow;
+    }
+  }
+
   Future<void> updateGoalProgress(String goalId, int newProgress) async {
     try {
       final goals = await loadGoals();
