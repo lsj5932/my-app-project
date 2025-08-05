@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'today_screen.dart';
 import 'calendar_screen.dart';
-import 'history_screen.dart';
 import 'statistics_screen.dart';
 import 'settings_screen.dart';
+import 'goal_add_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,7 +18,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> _screens = [
     const TodayScreen(),
     const CalendarScreen(),
-    const HistoryScreen(),
     const StatisticsScreen(),
     const SettingsScreen(),
   ];
@@ -57,14 +56,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icons.calendar_month,
                   '캘린더',
                 ),
-                _buildNavItem(2, Icons.history_outlined, Icons.history, '기록'),
+                _buildAddGoalButton(),
                 _buildNavItem(
-                  3,
+                  2,
                   Icons.analytics_outlined,
                   Icons.analytics,
                   '통계',
                 ),
-                _buildNavItem(4, Icons.settings_outlined, Icons.settings, '설정'),
+                _buildNavItem(3, Icons.settings_outlined, Icons.settings, '설정'),
               ],
             ),
           ),
@@ -119,6 +118,45 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAddGoalButton() {
+    return GestureDetector(
+      onTap: () {
+        _showGoalAddDialog();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).primaryColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add, color: Theme.of(context).primaryColor, size: 24),
+            const SizedBox(height: 4),
+            Text(
+              '목표 추가',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).primaryColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showGoalAddDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const GoalAddScreen(),
     );
   }
 }

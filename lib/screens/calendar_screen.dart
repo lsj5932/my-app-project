@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/victory_day.dart';
+import '../models/goal.dart';
 import '../services/storage_service.dart';
+import '../services/goal_service.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -11,8 +13,10 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   final StorageService _storageService = StorageService();
+  final GoalService _goalService = GoalService();
   DateTime _selectedDate = DateTime.now();
   Map<String, VictoryDay> _victoryDays = {};
+  List<Goal> _goals = [];
 
   @override
   void initState() {
@@ -22,8 +26,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<void> _loadData() async {
     final data = await _storageService.loadAllVictoryDays();
+    final goals = await _goalService.loadGoals();
     setState(() {
       _victoryDays = data;
+      _goals = goals;
+    });
+  }
+
+  void _goToPreviousMonth() {
+    setState(() {
+      _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1);
+    });
+  }
+
+  void _goToNextMonth() {
+    setState(() {
+      _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1);
     });
   }
 
@@ -36,9 +54,64 @@ class _CalendarScreenState extends State<CalendarScreen> {
           padding: const EdgeInsets.only(top: 10.0),
           child: Column(
             children: [
-              _buildCalendarHeader(),
-              _buildWeekdayHeader(),
-              Expanded(child: _buildCalendar()),
+              // 상단 캘린더 영역 (화면의 절반)
+              Expanded(
+                flex: 1,
+                child: GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    if (details.primaryVelocity! > 0) {
+                      // 오른쪽으로 스와이프 (이전 달)
+                      _goToPreviousMonth();
+                    } else if (details.primaryVelocity! < 0) {
+                      // 왼쪽으로 스와이프 (다음 달)
+                      _goToNextMonth();
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                              return SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(1.0, 0.0),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              );
+                            },
+                        child: _buildCalendarHeader(),
+                      ),
+                      _buildWeekdayHeader(),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          transitionBuilder:
+                              (Widget child, Animation<double> animation) {
+                                return SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(1.0, 0.0),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                );
+                              },
+                          child: _buildCalendar(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // 구분선
+              Container(
+                height: 1,
+                color: Colors.grey.shade200,
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+              // 하단 목표 추가 영역 (화면의 절반)
+              Expanded(flex: 1, child: _buildGoalAddSection()),
             ],
           ),
         ),
@@ -66,14 +139,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             child: IconButton(
               icon: const Icon(Icons.chevron_left, size: 20),
-              onPressed: () {
-                setState(() {
-                  _selectedDate = DateTime(
-                    _selectedDate.year,
-                    _selectedDate.month - 1,
-                  );
-                });
-              },
+              onPressed: _goToPreviousMonth,
             ),
           ),
           Container(
@@ -112,14 +178,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             child: IconButton(
               icon: const Icon(Icons.chevron_right, size: 20),
-              onPressed: () {
-                setState(() {
-                  _selectedDate = DateTime(
-                    _selectedDate.year,
-                    _selectedDate.month + 1,
-                  );
-                });
-              },
+              onPressed: _goToNextMonth,
             ),
           ),
         ],
@@ -262,6 +321,170 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
+  Widget _buildGoalAddSection() {
+    return Container(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.add_task,
+                color: Theme.of(context).primaryColor,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '목표 목록',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Expanded(
+            child: _goals.isEmpty
+                ? Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade200, width: 1),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.flag_outlined,
+                              size: 48,
+                              color: Colors.grey.shade400,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              '등록된 목표가 없습니다',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '목표 추가 버튼을 눌러\n새로운 목표를 등록해보세요',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: _goals.length,
+                    itemBuilder: (context, index) {
+                      final goal = _goals[index];
+                      return _buildGoalItem(goal);
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGoalItem(Goal goal) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: goal.color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: goal.color.withOpacity(0.3), width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(_getIconData(goal.icon), color: goal.color, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              goal.title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          Text(
+            '${goal.currentAmount}/${goal.targetAmount}',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: goal.color,
+            ),
+          ),
+          const SizedBox(width: 12),
+          IconButton(
+            onPressed: () => _incrementGoalProgress(goal),
+            icon: Icon(Icons.add, color: goal.color, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: goal.color.withOpacity(0.1),
+              padding: const EdgeInsets.all(8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _getIconData(String iconName) {
+    switch (iconName) {
+      case 'water':
+        return Icons.water_drop;
+      case 'running':
+        return Icons.directions_run;
+      case 'vitamin':
+        return Icons.eco;
+      case 'salad':
+        return Icons.restaurant;
+      case 'news':
+        return Icons.article;
+      case 'cleaning':
+        return Icons.cleaning_services;
+      case 'study':
+        return Icons.school;
+      case 'game':
+        return Icons.sports_esports;
+      default:
+        return Icons.flag;
+    }
+  }
+
+  void _incrementGoalProgress(Goal goal) {
+    if (goal.currentAmount < goal.targetAmount) {
+      setState(() {
+        final updatedGoal = goal.copyWith(
+          currentAmount: goal.currentAmount + 1,
+        );
+        final index = _goals.indexWhere((g) => g.id == goal.id);
+        if (index != -1) {
+          _goals[index] = updatedGoal;
+        }
+      });
+      _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
+    }
   }
 
   void _showDayDetails(DateTime date, VictoryDay? victoryDay) {
