@@ -380,64 +380,70 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Widget _buildGoalList() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(
-              Icons.check_circle_outline,
-              color: Colors.green.shade600,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              '목표 목록',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.black87,
-              ),
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: _startInputMode,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+    return Container(
+      color: Colors.grey.shade50, // 옅은 회색 배경
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  color: Colors.green.shade600,
+                  size: 20,
                 ),
-                child: Icon(Icons.edit, color: Colors.black, size: 20),
-              ),
+                const SizedBox(width: 8),
+                const Text(
+                  '목표 목록',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: _startInputMode,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.edit, color: Colors.black, size: 20),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        ..._todayData!.todos.asMap().entries.map((entry) {
-          final index = entry.key;
-          final todo = entry.value;
-          return _buildGoalCard(todo, index);
-        }).toList(),
-      ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            child: Column(
+              children: _todayData!.todos.asMap().entries.map((entry) {
+                final index = entry.key;
+                final todo = entry.value;
+                return _buildGoalCard(todo, index);
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildGoalCard(TodoItem todo, int index) {
+    final goalColor = todo.done ? Colors.green : Colors.black;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: todo.done ? Colors.green.shade200 : Colors.grey.shade200,
-          width: 1,
-        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withOpacity(0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -445,61 +451,133 @@ class _TodayScreenState extends State<TodayScreen> {
       ),
       child: Row(
         children: [
-          // 체크박스
+          // 왼쪽 색상 바 (4px)
+          Container(
+            width: 4,
+            decoration: BoxDecoration(
+              color: goalColor,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(12),
+                bottomLeft: Radius.circular(12),
+              ),
+            ),
+          ),
+          // 진행률 영역 (왼쪽)
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: goalColor.withOpacity(0.2), // 더 밝게 (20% 투명도)
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(0),
+                  bottomLeft: Radius.circular(0),
+                ),
+              ),
+              child: Stack(
+                children: [
+                  // 진행률 배경색
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(0),
+                          bottomLeft: Radius.circular(0),
+                        ),
+                        color: goalColor.withOpacity(0.2),
+                      ),
+                    ),
+                  ),
+                  // 진행률 채우기
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width:
+                        MediaQuery.of(context).size.width *
+                        (todo.done ? 1.0 : 0.0) *
+                        0.7, // 완료시 전체, 미완료시 0
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(0),
+                          bottomLeft: Radius.circular(0),
+                        ),
+                        color: goalColor.withOpacity(0.6),
+                      ),
+                    ),
+                  ),
+                  // 내용
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        // 체크박스
+                        GestureDetector(
+                          onTap: () => _toggleTodo(index),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              todo.done
+                                  ? Icons.check
+                                  : Icons.radio_button_unchecked,
+                              color: todo.done
+                                  ? Colors.green.shade600
+                                  : Colors.grey.shade400,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(width: 16),
+
+                        // 목표 텍스트
+                        Expanded(
+                          child: Text(
+                            todo.text,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: todo.done
+                                  ? Colors.grey.shade600
+                                  : Colors.black87,
+                              decoration: todo.done
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // 완료 상태 버튼 영역 (오른쪽)
           GestureDetector(
             onTap: () => _toggleTodo(index),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              width: 60,
               decoration: BoxDecoration(
-                color: todo.done ? Colors.green.shade100 : Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: todo.done
-                      ? Colors.green.shade300
-                      : Colors.grey.shade300,
+                color: goalColor,
+                borderRadius: const BorderRadius.only(
+                  topRight: Radius.circular(12),
+                  bottomRight: Radius.circular(12),
                 ),
               ),
-              child: Icon(
-                todo.done ? Icons.check : Icons.radio_button_unchecked,
-                color: todo.done ? Colors.green.shade600 : Colors.grey.shade400,
-                size: 20,
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 16),
-
-          // 목표 텍스트
-          Expanded(
-            child: Text(
-              todo.text,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: todo.done ? Colors.grey.shade600 : Colors.black87,
-                decoration: todo.done ? TextDecoration.lineThrough : null,
-              ),
-            ),
-          ),
-
-          // 완료 상태 표시
-          if (todo.done)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.green.shade200),
-              ),
-              child: Text(
-                '완료',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.green.shade600,
+              child: Center(
+                child: Icon(
+                  todo.done ? Icons.check : Icons.add,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
