@@ -305,13 +305,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
             onTap: _showGoalAddDialog,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.black,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [Icon(Icons.add, color: Colors.white, size: 20)],
+              child: Icon(
+                Icons.add,
+                color: Theme.of(context).primaryColor,
+                size: 24,
               ),
             ),
           ),
@@ -606,7 +603,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return Container(
-      color: Colors.grey.shade50, // 연한 회색 배경
+      color: Colors.grey.shade100, // 한단계 진한 회색 배경
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -687,43 +684,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return GestureDetector(
       onTap: () => _showGoalEditDialog(goal),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+              spreadRadius: 0,
             ),
           ],
         ),
         child: Stack(
           children: [
-            // 왼쪽 색상 바 (4px)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: Container(
-                width: 4,
-                decoration: BoxDecoration(
-                  color: goal.color,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    bottomLeft: Radius.circular(12),
-                  ),
-                ),
-              ),
-            ),
             // 진행률 배경색 (전체 영역)
             Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: goal.color.withOpacity(0.2),
-                ),
-              ),
+              child: Container(decoration: BoxDecoration(color: Colors.white)),
             ),
             // 진행률 채우기 (전체 영역)
             Positioned(
@@ -732,18 +709,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
               bottom: 0,
               width:
                   MediaQuery.of(context).size.width *
-                  progress.clamp(0.0, 1.0) *
-                  0.85, // 화면 너비의 85%를 기준으로 계산
+                  progress.clamp(0.0, 1.0), // 100%까지 채우도록 수정
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  color: goal.color.withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            // 왼쪽 색상 바 (6px) - 가장 위에 표시
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 6,
+                decoration: BoxDecoration(
                   color: goal.color.withValues(alpha: 0.6),
                 ),
               ),
             ),
             // 내용
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.only(
+                left: 24,
+                top: 16,
+                bottom: 16,
+                right: 16,
+              ),
               child: Row(
                 children: [
                   // 아이콘
@@ -779,9 +771,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isCompleted ? Colors.green.shade600 : goal.color,
+                      color: isCompleted ? Colors.white : goal.color,
                     ),
                   ),
+
+                  const SizedBox(width: 10),
 
                   // + 버튼 영역 (오른쪽)
                   GestureDetector(
@@ -790,21 +784,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: Colors.white, // 흰색 배경
+                        color: isCompleted
+                            ? Colors.transparent
+                            : Colors.white, // 완료시 투명, 미완료시 흰색
                         shape: BoxShape.circle, // 원형
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).primaryColor, // primary 컬러 테두리
-                          width: 2,
-                        ),
+                        border: isCompleted
+                            ? null
+                            : Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).primaryColor, // primary 컬러 테두리
+                                width: 2,
+                              ),
                       ),
                       child: Center(
                         child: Icon(
                           isCompleted ? Icons.check : Icons.add,
-                          color: Theme.of(
-                            context,
-                          ).primaryColor, // primary 컬러 아이콘
+                          color: isCompleted
+                              ? Colors.white
+                              : Theme.of(
+                                  context,
+                                ).primaryColor, // 완료시 흰색, 미완료시 primary 컬러
                           size: 20,
                         ),
                       ),

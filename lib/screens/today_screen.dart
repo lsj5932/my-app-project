@@ -381,7 +381,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Widget _buildGoalList() {
     return Container(
-      color: Colors.grey.shade50, // 연한 회색 배경
+      color: Colors.grey.shade100, // 한단계 진한 회색 배경
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -437,43 +437,23 @@ class _TodayScreenState extends State<TodayScreen> {
     final goalColor = todo.done ? Colors.green : Colors.black;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+            spreadRadius: 0,
           ),
         ],
       ),
       child: Stack(
         children: [
-          // 왼쪽 색상 바 (4px)
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              width: 4,
-              decoration: BoxDecoration(
-                color: goalColor,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
-                ),
-              ),
-            ),
-          ),
           // 진행률 배경색 (전체 영역)
           Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: goalColor.withOpacity(0.2),
-              ),
-            ),
+            child: Container(decoration: BoxDecoration(color: Colors.white)),
           ),
           // 진행률 채우기 (전체 영역)
           Positioned(
@@ -482,18 +462,33 @@ class _TodayScreenState extends State<TodayScreen> {
             bottom: 0,
             width:
                 MediaQuery.of(context).size.width *
-                (todo.done ? 1.0 : 0.0) *
-                0.85, // 완료시 전체, 미완료시 0
+                (todo.done ? 1.0 : 0.0), // 100%까지 채우도록 수정
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                color: goalColor.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+          // 왼쪽 색상 바 (6px) - 가장 위에 표시
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: Container(
+              width: 6,
+              decoration: BoxDecoration(
                 color: goalColor.withValues(alpha: 0.6),
               ),
             ),
           ),
           // 내용
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.only(
+              left: 24,
+              top: 16,
+              bottom: 16,
+              right: 16,
+            ),
             child: Row(
               children: [
                 // 체크박스
@@ -529,9 +524,11 @@ class _TodayScreenState extends State<TodayScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: todo.done ? Colors.green.shade600 : goalColor,
+                    color: todo.done ? Colors.white : goalColor,
                   ),
                 ),
+
+                const SizedBox(width: 10),
 
                 // 완료 상태 버튼 영역 (오른쪽)
                 GestureDetector(
@@ -540,17 +537,27 @@ class _TodayScreenState extends State<TodayScreen> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: Colors.white, // 흰색 배경
+                      color: todo.done
+                          ? Colors.transparent
+                          : Colors.white, // 완료시 투명, 미완료시 흰색
                       shape: BoxShape.circle, // 원형
-                      border: Border.all(
-                        color: Theme.of(context).primaryColor, // primary 컬러 테두리
-                        width: 2,
-                      ),
+                      border: todo.done
+                          ? null
+                          : Border.all(
+                              color: Theme.of(
+                                context,
+                              ).primaryColor, // primary 컬러 테두리
+                              width: 2,
+                            ),
                     ),
                     child: Center(
                       child: Icon(
                         todo.done ? Icons.check : Icons.add,
-                        color: Theme.of(context).primaryColor, // primary 컬러 아이콘
+                        color: todo.done
+                            ? Colors.white
+                            : Theme.of(
+                                context,
+                              ).primaryColor, // 완료시 흰색, 미완료시 primary 컬러
                         size: 20,
                       ),
                     ),

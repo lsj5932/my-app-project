@@ -79,7 +79,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ),
-        Card(elevation: 2, child: Column(children: children)),
+        Card(
+          elevation: 2,
+          color: Colors.white,
+          child: Column(children: children),
+        ),
       ],
     );
   }

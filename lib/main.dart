@@ -24,6 +24,7 @@ class WinDayApp extends StatelessWidget {
           seedColor: Colors.black,
           brightness: Brightness.light,
         ),
+        primaryColor: Colors.black,
         useMaterial3: true,
         scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
