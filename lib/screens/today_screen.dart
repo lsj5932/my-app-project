@@ -230,7 +230,7 @@ class _TodayScreenState extends State<TodayScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -309,7 +309,7 @@ class _TodayScreenState extends State<TodayScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.add, color: Colors.black, size: 20),
@@ -381,7 +381,7 @@ class _TodayScreenState extends State<TodayScreen> {
 
   Widget _buildGoalList() {
     return Container(
-      color: Colors.grey.shade50, // 옅은 회색 배경
+      color: Colors.grey.shade50, // 연한 회색 배경
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -409,7 +409,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(Icons.edit, color: Colors.black, size: 20),
@@ -443,7 +443,7 @@ class _TodayScreenState extends State<TodayScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -466,7 +466,7 @@ class _TodayScreenState extends State<TodayScreen> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: goalColor.withOpacity(0.2), // 더 밝게 (20% 투명도)
+                color: Colors.white, // 흰색 배경
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(0),
                   bottomLeft: Radius.circular(0),
@@ -482,7 +482,7 @@ class _TodayScreenState extends State<TodayScreen> {
                           topLeft: Radius.circular(0),
                           bottomLeft: Radius.circular(0),
                         ),
-                        color: goalColor.withOpacity(0.2),
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -501,7 +501,7 @@ class _TodayScreenState extends State<TodayScreen> {
                           topLeft: Radius.circular(0),
                           bottomLeft: Radius.circular(0),
                         ),
-                        color: goalColor.withOpacity(0.6),
+                        color: goalColor.withValues(alpha: 0.6),
                       ),
                     ),
                   ),
@@ -513,21 +513,14 @@ class _TodayScreenState extends State<TodayScreen> {
                         // 체크박스
                         GestureDetector(
                           onTap: () => _toggleTodo(index),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(
-                              todo.done
-                                  ? Icons.check
-                                  : Icons.radio_button_unchecked,
-                              color: todo.done
-                                  ? Colors.green.shade600
-                                  : Colors.grey.shade400,
-                              size: 20,
-                            ),
+                          child: Icon(
+                            todo.done
+                                ? Icons.check
+                                : Icons.radio_button_unchecked,
+                            color: todo.done
+                                ? Colors.green.shade600
+                                : Colors.grey.shade400,
+                            size: 20,
                           ),
                         ),
 
@@ -547,6 +540,18 @@ class _TodayScreenState extends State<TodayScreen> {
                                   ? TextDecoration.lineThrough
                                   : null,
                             ),
+                          ),
+                        ),
+
+                        // 카운터 (우측)
+                        Text(
+                          todo.done ? '1/1' : '0/1',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: todo.done
+                                ? Colors.green.shade600
+                                : goalColor,
                           ),
                         ),
                       ],
@@ -597,7 +602,7 @@ class _TodayScreenState extends State<TodayScreen> {
         border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -656,8 +661,8 @@ class _TodayScreenState extends State<TodayScreen> {
                     end: Alignment.centerRight,
                     colors: [
                       progress >= 1.0
-                          ? Colors.green.withOpacity(0.6)
-                          : Colors.black.withOpacity(0.3),
+                          ? Colors.green.withValues(alpha: 0.6)
+                          : Colors.black.withValues(alpha: 0.3),
                       Colors.grey.shade200,
                     ],
                     stops: [progress, 1.0],

@@ -243,12 +243,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
               ),
-              // 구분선
-              Container(
-                height: 8,
-                color: Colors.grey.shade100,
-                margin: const EdgeInsets.symmetric(horizontal: 0),
-              ),
               // 하단 목표 추가 영역 (월간 뷰일 때 적은 공간 할당)
               Expanded(
                 flex: _isWeeklyView ? 2 : 1,
@@ -551,13 +545,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildGoalAddSection() {
-    String sectionTitle = '목표 목록';
     List<Goal> goalsToShow = _goals;
 
     if (_selectedDay != null) {
       final selectedDateKey = _formatDate(_selectedDay!);
       final victoryDay = _victoryDays[selectedDateKey];
-      sectionTitle = '${_selectedDay!.month}월 ${_selectedDay!.day}일 목표';
 
       print('=== Building Goal Section ===');
       print('Selected day: $_selectedDay');
@@ -614,7 +606,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return Container(
-      color: Colors.grey.shade50, // 옅은 회색 배경
+      color: Colors.grey.shade50, // 연한 회색 배경
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -701,7 +693,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -724,7 +716,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: goal.color.withOpacity(0.2), // 더 밝게 (20% 투명도)
+                  color: Colors.white, // 흰색 배경
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(0),
                     bottomLeft: Radius.circular(0),
@@ -740,7 +732,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             topLeft: Radius.circular(0),
                             bottomLeft: Radius.circular(0),
                           ),
-                          color: goal.color.withOpacity(0.2),
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -759,7 +751,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             topLeft: Radius.circular(0),
                             bottomLeft: Radius.circular(0),
                           ),
-                          color: goal.color.withOpacity(0.6),
+                          color: goal.color.withValues(alpha: 0.6),
                         ),
                       ),
                     ),
@@ -769,17 +761,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       child: Row(
                         children: [
                           // 아이콘
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              goal.icon,
-                              style: const TextStyle(fontSize: 24),
-                            ),
-                          ),
+                          Text(goal.icon, style: const TextStyle(fontSize: 24)),
 
                           const SizedBox(width: 16),
 
@@ -801,18 +783,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         : null,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${goal.currentAmount}/${goal.targetAmount}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: isCompleted
-                                        ? Colors.green.shade600
-                                        : goal.color,
-                                  ),
-                                ),
                               ],
+                            ),
+                          ),
+
+                          // 카운터 (우측)
+                          Text(
+                            '${goal.currentAmount}/${goal.targetAmount}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: isCompleted
+                                  ? Colors.green.shade600
+                                  : goal.color,
                             ),
                           ),
                         ],
@@ -848,29 +831,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ),
       ),
     );
-  }
-
-  IconData _getIconData(String iconName) {
-    switch (iconName) {
-      case 'water':
-        return Icons.water_drop;
-      case 'running':
-        return Icons.directions_run;
-      case 'vitamin':
-        return Icons.eco;
-      case 'salad':
-        return Icons.restaurant;
-      case 'news':
-        return Icons.article;
-      case 'cleaning':
-        return Icons.cleaning_services;
-      case 'study':
-        return Icons.school;
-      case 'game':
-        return Icons.sports_esports;
-      default:
-        return Icons.flag;
-    }
   }
 
   void _showGoalAddDialog() {
