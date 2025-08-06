@@ -690,7 +690,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -699,132 +698,119 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ],
         ),
-        child: Row(
+        child: Stack(
           children: [
             // 왼쪽 색상 바 (4px)
-            Container(
-              width: 4,
-              decoration: BoxDecoration(
-                color: goal.color,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  bottomLeft: Radius.circular(12),
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: goal.color,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    bottomLeft: Radius.circular(12),
+                  ),
                 ),
               ),
             ),
-            // 진행률 영역 (왼쪽)
-            Expanded(
+            // 진행률 배경색 (전체 영역)
+            Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white, // 흰색 배경
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(0),
-                    bottomLeft: Radius.circular(0),
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    // 진행률 배경색
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(0),
-                            bottomLeft: Radius.circular(0),
-                          ),
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    // 진행률 채우기
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width:
-                          MediaQuery.of(context).size.width *
-                          progress.clamp(0.0, 1.0) *
-                          0.7, // 화면 너비의 70%를 기준으로 계산
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(0),
-                            bottomLeft: Radius.circular(0),
-                          ),
-                          color: goal.color.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ),
-                    // 내용
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          // 아이콘
-                          Text(goal.icon, style: const TextStyle(fontSize: 24)),
-
-                          const SizedBox(width: 16),
-
-                          // 목표 정보
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  goal.title,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: isCompleted
-                                        ? Colors.grey.shade600
-                                        : Colors.black87,
-                                    decoration: isCompleted
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // 카운터 (우측)
-                          Text(
-                            '${goal.currentAmount}/${goal.targetAmount}',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isCompleted
-                                  ? Colors.green.shade600
-                                  : goal.color,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(12),
+                  color: goal.color.withOpacity(0.2),
                 ),
               ),
             ),
-
-            // + 버튼 영역 (오른쪽)
-            GestureDetector(
-              onTap: () => _incrementGoalProgress(goal),
+            // 진행률 채우기 (전체 영역)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width:
+                  MediaQuery.of(context).size.width *
+                  progress.clamp(0.0, 1.0) *
+                  0.85, // 화면 너비의 85%를 기준으로 계산
               child: Container(
-                width: 60,
                 decoration: BoxDecoration(
-                  color: goal.color, // 목표 등록시 선택한 색
-                  borderRadius: const BorderRadius.only(
-                    topRight: Radius.circular(12),
-                    bottomRight: Radius.circular(12),
-                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  color: goal.color.withValues(alpha: 0.6),
                 ),
-                child: Center(
-                  child: Icon(
-                    isCompleted ? Icons.check : Icons.add,
-                    color: Colors.white,
-                    size: 24,
+              ),
+            ),
+            // 내용
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Row(
+                children: [
+                  // 아이콘
+                  Text(goal.icon, style: const TextStyle(fontSize: 24)),
+
+                  const SizedBox(width: 16),
+
+                  // 목표 정보
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal.title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: isCompleted
+                                ? Colors.grey.shade600
+                                : Colors.black87,
+                            decoration: isCompleted
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+
+                  // 카운터 (우측)
+                  Text(
+                    '${goal.currentAmount}/${goal.targetAmount}',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isCompleted ? Colors.green.shade600 : goal.color,
+                    ),
+                  ),
+
+                  // + 버튼 영역 (오른쪽)
+                  GestureDetector(
+                    onTap: () => _incrementGoalProgress(goal),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white, // 흰색 배경
+                        shape: BoxShape.circle, // 원형
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).primaryColor, // primary 컬러 테두리
+                          width: 2,
+                        ),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          isCompleted ? Icons.check : Icons.add,
+                          color: Theme.of(
+                            context,
+                          ).primaryColor, // primary 컬러 아이콘
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

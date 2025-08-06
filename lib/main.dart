@@ -7,17 +7,17 @@ void main() {
   // 스플래시 화면 유지
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  runApp(const TreeWinsApp());
+  runApp(const WinDayApp());
   FlutterNativeSplash.remove();
 }
 
-class TreeWinsApp extends StatelessWidget {
-  const TreeWinsApp({super.key});
+class WinDayApp extends StatelessWidget {
+  const WinDayApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'TreeWins',
+      title: 'WinDay',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -40,7 +40,7 @@ class TreeWinsApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
-            vertical: 16,
+            vertical: 12,
           ),
         ),
       ),

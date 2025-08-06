@@ -299,25 +299,57 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
             ),
           ),
 
-          // 저장 버튼
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(20),
-            child: ElevatedButton(
-              onPressed: _updateGoal,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          // 버튼 영역
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                // 삭제 버튼
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _deleteGoal,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.grey.shade400,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      '삭제하기',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-                elevation: 0,
-              ),
-              child: const Text(
-                '목표 수정하기',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
+                const SizedBox(width: 12),
+                // 수정 버튼
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _updateGoal,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      '수정하기',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -386,18 +418,23 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
   }
 
   Widget _buildRepeatCycleToggle() {
-    final cycles = ['매일', '매주', '매월', '일회성'];
-    return Wrap(
-      spacing: 8,
+    final cycles = [
+      {'label': '매일', 'value': '매일'},
+      {'label': '매주', 'value': '매주'},
+      {'label': '매월', 'value': '매월'},
+    ];
+
+    return Row(
       children: cycles.map((cycle) {
-        final isSelected = _repeatCycle == cycle;
+        final isSelected = _repeatCycle == cycle['value'];
         return GestureDetector(
           onTap: () {
             setState(() {
-              _repeatCycle = cycle;
+              _repeatCycle = cycle['value']!;
             });
           },
           child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: isSelected ? Colors.black : Colors.grey.shade100,
@@ -407,10 +444,11 @@ class _GoalEditScreenState extends State<GoalEditScreen> {
               ),
             ),
             child: Text(
-              cycle,
+              cycle['label']!,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.grey.shade700,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: isSelected ? Colors.white : Colors.black87,
               ),
             ),
           ),

@@ -22,9 +22,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.all(16.0),
             children: [
               _buildSection('앱 정보', [
-                _buildInfoTile('앱 이름', 'TreeWins', Icons.apps),
+                _buildInfoTile('앱 이름', 'WinDay', Icons.apps),
                 _buildInfoTile('버전', '1.0.0', Icons.info),
-                _buildInfoTile('개발자', 'TreeWins Team', Icons.person),
+                _buildInfoTile('개발자', 'WinDay Team', Icons.person),
               ]),
               const SizedBox(height: 24),
               _buildSection('데이터 관리', [
@@ -154,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         content: const Text(
-          '버그 리포트나 기능 제안이 있으시면\n아래 이메일로 연락해주세요.\n\ncontact@treewins.app',
+          '버그 리포트나 기능 제안이 있으시면\n아래 이메일로 연락해주세요.\n\ncontact@winday.app',
         ),
         actions: [
           TextButton(
@@ -178,7 +178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         content: const Text(
-          'TreeWins는 사용자의 개인정보를 수집하지 않습니다.\n\n모든 데이터는 기기 내부에만 저장되며,\n외부 서버로 전송되지 않습니다.\n\n데이터는 앱 삭제 시 함께 삭제됩니다.',
+          'WinDay는 사용자의 개인정보를 수집하지 않습니다.\n\n모든 데이터는 기기 내부에만 저장되며,\n외부 서버로 전송되지 않습니다.\n\n데이터는 앱 삭제 시 함께 삭제됩니다.',
         ),
         actions: [
           TextButton(
