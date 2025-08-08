@@ -23,6 +23,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _isWeeklyView = true;
   Map<String, VictoryDay> _victoryDays = {};
   List<Goal> _goals = [];
+  // goal 카드의 슬라이드 오프셋을 관리 (id 기반)
+  final Map<String, double> _goalSlideOffsetX = {};
   DateTime _currentWeekStart = DateTime.now().subtract(
     Duration(days: DateTime.now().weekday % 7),
   );
@@ -794,6 +796,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             child: goalsToShow.isEmpty
                 ? _buildEmptyState()
                 : ListView.builder(
+                    // 각 항목은 'goal'로 부릅니다
                     itemCount: goalsToShow.length,
                     itemBuilder: (context, index) {
                       final goal = goalsToShow[index];
@@ -858,13 +861,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  // 목표 목록의 각 항목은 'goal'이라고 부릅니다
   Widget _buildGoalCard(Goal goal) {
     final progress = goal.currentAmount / goal.targetAmount;
     final isCompleted = progress >= 1.0;
 
+    final slideX = _goalSlideOffsetX[goal.id] ?? 0.0;
     return GestureDetector(
       onTap: () => _showGoalEditDialog(goal),
-      child: Container(
+      onHorizontalDragEnd: (details) {
+        if (details.primaryVelocity == null) return;
+        if (details.primaryVelocity! > 0) {
+          // 오른쪽 스와이프: +1
+          _incrementGoalProgress(goal);
+          _animateGoalSlideRightAndBack(goal);
+        } else if (details.primaryVelocity! < 0) {
+          // 왼쪽 스와이프: -1
+          _decrementGoalProgress(goal);
+          _animateGoalSlideLeftAndBack(goal);
+        }
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        transform: Matrix4.identity()..translate(slideX, 0.0),
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
           color: goal.color.withValues(alpha: 0.1),
@@ -889,15 +909,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
             ),
-            // 진행률 채우기 (전체 영역)
+            // 진행률 채우기 (애니메이션)
             Positioned(
               left: 0,
               top: 0,
               bottom: 0,
-              width:
-                  MediaQuery.of(context).size.width *
-                  progress.clamp(0.0, 1.0), // 100%까지 채우도록 수정
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOut,
+                width:
+                    MediaQuery.of(context).size.width *
+                    progress.clamp(0.0, 1.0),
                 decoration: BoxDecoration(
                   color: goal.color.withValues(alpha: 0.6),
                 ),
@@ -908,8 +930,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Padding(
               padding: const EdgeInsets.only(
                 left: 24,
-                top: 16,
-                bottom: 16,
+                top: 8,
+                bottom: 8,
                 right: 16,
               ),
               child: Row(
@@ -947,7 +969,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isCompleted ? Colors.white : goal.color,
+                      color: Theme.of(context).primaryColor,
                     ),
                   ),
 
@@ -962,16 +984,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       height: 32,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: isCompleted
-                            ? Colors.transparent
-                            : Colors.white, // 완료시 투명, 미완료시 흰색
-                        shape: BoxShape.circle, // 원형
+                        color: Colors.transparent,
+                        shape: BoxShape.circle,
                         border: isCompleted
                             ? null
                             : Border.all(
-                                color: Theme.of(
-                                  context,
-                                ).primaryColor, // primary 컬러 테두리
+                                color: Theme.of(context).primaryColor,
                                 width: 2,
                               ),
                       ),
@@ -1030,6 +1048,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  void _animateGoalSlideRightAndBack(Goal goal) {
+    final id = goal.id;
+    setState(() => _goalSlideOffsetX[id] = 24); // 오른쪽으로 24px 슬라이드
+    Future.delayed(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      setState(() => _goalSlideOffsetX[id] = 0); // 제자리로 복귀
+    });
+  }
+
+  void _animateGoalSlideLeftAndBack(Goal goal) {
+    final id = goal.id;
+    setState(() => _goalSlideOffsetX[id] = -24); // 왼쪽으로 24px 슬라이드
+    Future.delayed(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      setState(() => _goalSlideOffsetX[id] = 0); // 제자리로 복귀
+    });
+  }
+
   void _incrementGoalProgress(Goal goal) {
     print('=== _incrementGoalProgress called ===');
     print('Goal: ${goal.title}');
@@ -1050,6 +1086,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
     } else {
       print('Goal already completed');
+    }
+  }
+
+  void _decrementGoalProgress(Goal goal) {
+    print('=== _decrementGoalProgress called ===');
+    print('Goal: ${goal.title}');
+    print('Current amount: ${goal.currentAmount}');
+    print('Target amount: ${goal.targetAmount}');
+
+    if (goal.currentAmount > 0) {
+      setState(() {
+        final updatedGoal = goal.copyWith(
+          currentAmount: goal.currentAmount - 1,
+        );
+        final index = _goals.indexWhere((g) => g.id == goal.id);
+        if (index != -1) {
+          _goals[index] = updatedGoal;
+          print('Goal updated: ${updatedGoal.currentAmount}');
+        }
+      });
+      _goalService.updateGoalProgress(goal.id, goal.currentAmount - 1);
+    } else {
+      print('Goal already at zero');
     }
   }
 }
