@@ -88,6 +88,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     } catch (e) {
       print('Error loading data: $e');
       print('Stack trace: ${StackTrace.current}');
+      // 에러 발생 시 빈 데이터로 초기화
+      setState(() {
+        _victoryDays = {};
+        _goals = [];
+      });
     }
   }
 
@@ -156,13 +161,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: const EdgeInsets.only(top: 10.0),
+          padding: const EdgeInsets.only(top: 0.0),
           child: Column(
             children: [
-              // 상단 캘린더 영역 (월간 뷰일 때 더 많은 공간 할당)
-              Expanded(
-                flex: _isWeeklyView ? 1 : 2,
+              // 상단 캘린더 영역 (주간/월간에 따라 다른 높이)
+              SizedBox(
+                height: _isWeeklyView ? 160 : 400, // 주간: 160px, 월간: 400px
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity! > 0) {
@@ -218,36 +224,38 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       _buildWeekdayHeader(),
                       Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 500),
-                          transitionBuilder:
-                              (Widget child, Animation<double> animation) {
-                                return SlideTransition(
-                                  position:
-                                      Tween<Offset>(
-                                        begin: const Offset(0.0, -1.0),
-                                        end: Offset.zero,
-                                      ).animate(
-                                        CurvedAnimation(
-                                          parent: animation,
-                                          curve: Curves.easeInOut,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.red, width: 1),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 500),
+                            transitionBuilder:
+                                (Widget child, Animation<double> animation) {
+                                  return SlideTransition(
+                                    position:
+                                        Tween<Offset>(
+                                          begin: const Offset(0.0, -1.0),
+                                          end: Offset.zero,
+                                        ).animate(
+                                          CurvedAnimation(
+                                            parent: animation,
+                                            curve: Curves.easeInOut,
+                                          ),
                                         ),
-                                      ),
-                                  child: child,
-                                );
-                              },
-                          child: _buildCalendar(),
+                                    child: child,
+                                  );
+                                },
+                            child: _buildCalendar(),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              // 하단 목표 추가 영역 (월간 뷰일 때 적은 공간 할당)
-              Expanded(
-                flex: _isWeeklyView ? 2 : 1,
-                child: _buildGoalAddSection(),
-              ),
+              // 하단 목표 추가 영역 (남은 공간 모두 차지)
+              Expanded(child: _buildGoalAddSection()),
             ],
           ),
         ),
@@ -265,7 +273,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.only(left: 24.0, right: 24.0, bottom: 0.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -318,9 +326,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildWeekdayHeader() {
-    const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+    const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 6),
       child: Row(
         children: weekdays.map((day) {
           return Expanded(
@@ -332,7 +340,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
-                  color: day == '토'
+                  color: day == 'sat'
                       ? Colors.blue.shade600
                       : Colors.grey.shade600,
                 ),
@@ -357,7 +365,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final startOfWeek = _currentWeekStart;
 
     return GridView.builder(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         childAspectRatio: 1,
@@ -374,52 +382,68 @@ class _CalendarScreenState extends State<CalendarScreen> {
             _selectedDay!.month == date.month &&
             _selectedDay!.day == date.day;
 
+        // 해당 날짜의 Goal 데이터 확인
+        List<Goal> dateGoals = _goals
+            .where((goal) => goal.startDate == dateKey)
+            .toList();
+
+        // VictoryDay와 Goal 데이터 모두 확인하여 완료 상태 판단
+        bool hasVictoryDayTodos =
+            victoryDay != null && victoryDay.todos.isNotEmpty;
+        bool hasGoals = dateGoals.isNotEmpty;
+
+        // VictoryDay의 모든 todo가 완료되었는지 확인
+        bool victoryDayCompleted =
+            hasVictoryDayTodos &&
+            victoryDay != null &&
+            victoryDay.todos.every((todo) => todo.done);
+
+        // Goal의 모든 목표가 완료되었는지 확인
+        bool goalsCompleted =
+            hasGoals &&
+            dateGoals.every((goal) => goal.currentAmount >= goal.targetAmount);
+
+        // 모든 목표가 완료되었는지 확인
+        bool allCompleted =
+            (hasVictoryDayTodos ? victoryDayCompleted : true) &&
+            (hasGoals ? goalsCompleted : true);
+
+        // 오늘 날짜에 테두리 적용
+        bool isTodayBorder = _isToday(date);
+
+        // Goal이 있는 날짜에 테두리 적용 (완료되지 않은 경우만)
+        bool hasGoalBorder = hasGoals && !allCompleted;
+
         return GestureDetector(
           onTap: () => _selectDay(date),
           child: Container(
             margin: const EdgeInsets.all(2),
-            decoration: (isToday || isSelected)
-                ? BoxDecoration(
-                    color: _getDayColor(date, isToday, isSelected),
-                    borderRadius: BorderRadius.circular(
-                      20,
-                    ), // 동그랗게 만들기 위해 큰 radius 적용
-                  )
-                : null, // 오늘 날짜나 선택된 날짜가 아닌 경우 배경과 테두리 제거
-            child: Column(
-              children: [
-                // 날짜를 상단 가운데에 작게 배치
-                Container(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    date.day.toString(),
-                    style: TextStyle(
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : isToday
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: _getDayTextColor(date, isToday, isSelected),
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                // 이모지 공간을 더 크게 확보
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    child: victoryDay != null && victoryDay.todos.isNotEmpty
-                        ? Center(
-                            child: Text(
-                              victoryDay.statusIcon,
-                              style: const TextStyle(fontSize: 6),
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ],
+            decoration: BoxDecoration(
+              color: _getDayBackgroundColor(date, victoryDay),
+              borderRadius: BorderRadius.circular(20),
+              border: isTodayBorder || hasGoalBorder
+                  ? Border.all(
+                      color: isTodayBorder
+                          ? Colors.black
+                          : Theme.of(context).primaryColor,
+                      width: isTodayBorder ? 2 : 3,
+                    )
+                  : null,
+              boxShadow: isTodayBorder || hasGoalBorder
+                  ? [
+                      BoxShadow(
+                        color:
+                            (isTodayBorder
+                                    ? Colors.black
+                                    : Theme.of(context).primaryColor)
+                                .withValues(alpha: 0.5),
+                        blurRadius: 4,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
             ),
+            child: Center(child: _getDayContent(date, victoryDay, isSelected)),
           ),
         );
       },
@@ -440,7 +464,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final firstWeekday = firstDayOfMonth.weekday;
 
     return GridView.builder(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         childAspectRatio: 1,
@@ -464,56 +488,177 @@ class _CalendarScreenState extends State<CalendarScreen> {
             _selectedDay!.month == date.month &&
             _selectedDay!.day == date.day;
 
+        // 해당 날짜의 Goal 데이터 확인
+        List<Goal> dateGoals = _goals
+            .where((goal) => goal.startDate == dateKey)
+            .toList();
+
+        // VictoryDay와 Goal 데이터 모두 확인하여 완료 상태 판단
+        bool hasVictoryDayTodos =
+            victoryDay != null && victoryDay.todos.isNotEmpty;
+        bool hasGoals = dateGoals.isNotEmpty;
+
+        // VictoryDay의 모든 todo가 완료되었는지 확인
+        bool victoryDayCompleted =
+            hasVictoryDayTodos &&
+            victoryDay != null &&
+            victoryDay.todos.every((todo) => todo.done);
+
+        // Goal의 모든 목표가 완료되었는지 확인
+        bool goalsCompleted =
+            hasGoals &&
+            dateGoals.every((goal) => goal.currentAmount >= goal.targetAmount);
+
+        // 모든 목표가 완료되었는지 확인
+        bool allCompleted =
+            (hasVictoryDayTodos ? victoryDayCompleted : true) &&
+            (hasGoals ? goalsCompleted : true);
+
+        // 오늘 날짜에 테두리 적용
+        bool isTodayBorder = _isToday(date);
+
+        // Goal이 있는 날짜에 테두리 적용 (완료되지 않은 경우만)
+        bool hasGoalBorder = hasGoals && !allCompleted;
+
+        // 디버깅용 출력
+        if (allCompleted) {
+          print(
+            'Completed date: $dateKey, todos: ${victoryDay?.todos.map((t) => '${t.text}: ${t.done}').toList()}, goals: ${dateGoals.map((g) => '${g.title}: ${g.currentAmount}/${g.targetAmount}').toList()}',
+          );
+        }
+        if (isTodayBorder) {
+          print('Today border applied to: $dateKey');
+        }
+        if (hasGoalBorder) {
+          print('Goal border applied to: $dateKey');
+        }
+
         return GestureDetector(
           onTap: () => _selectDay(date),
           child: Container(
             margin: const EdgeInsets.all(2),
-            decoration: (isToday || isSelected)
-                ? BoxDecoration(
-                    color: _getDayColor(date, isToday, isSelected),
-                    borderRadius: BorderRadius.circular(
-                      20,
-                    ), // 동그랗게 만들기 위해 큰 radius 적용
-                  )
-                : null, // 오늘 날짜나 선택된 날짜가 아닌 경우 배경과 테두리 제거
-            child: Column(
-              children: [
-                // 날짜를 상단 가운데에 작게 배치
-                Container(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    day.toString(),
-                    style: TextStyle(
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : isToday
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: _getDayTextColor(date, isToday, isSelected),
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                // 이모지 공간을 더 크게 확보
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    child: victoryDay != null && victoryDay.todos.isNotEmpty
-                        ? Center(
-                            child: Text(
-                              victoryDay.statusIcon,
-                              style: const TextStyle(fontSize: 6),
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ],
+            decoration: BoxDecoration(
+              color: _getDayBackgroundColor(date, victoryDay),
+              borderRadius: BorderRadius.circular(20),
+              border: isTodayBorder || hasGoalBorder
+                  ? Border.all(
+                      color: isTodayBorder
+                          ? Colors.black
+                          : Theme.of(context).primaryColor,
+                      width: isTodayBorder ? 2 : 3,
+                    )
+                  : null,
+              boxShadow: isTodayBorder || hasGoalBorder
+                  ? [
+                      BoxShadow(
+                        color:
+                            (isTodayBorder
+                                    ? Colors.black
+                                    : Theme.of(context).primaryColor)
+                                .withValues(alpha: 0.5),
+                        blurRadius: 4,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
             ),
+            child: Center(child: _getDayContent(date, victoryDay, isSelected)),
           ),
         );
       },
     );
+  }
+
+  Color _getDayBackgroundColor(DateTime date, VictoryDay? victoryDay) {
+    final dateKey = _formatDate(date);
+
+    // 해당 날짜의 Goal 데이터 확인
+    List<Goal> dateGoals = _goals
+        .where((goal) => goal.startDate == dateKey)
+        .toList();
+
+    // VictoryDay와 Goal 데이터 모두 확인하여 완료 상태 판단
+    bool hasVictoryDayTodos = victoryDay != null && victoryDay.todos.isNotEmpty;
+    bool hasGoals = dateGoals.isNotEmpty;
+
+    if (!hasVictoryDayTodos && !hasGoals) {
+      return Colors.grey.shade200; // 목표가 없는 날은 회색
+    }
+
+    // VictoryDay의 모든 todo가 완료되었는지 확인
+    bool victoryDayCompleted =
+        hasVictoryDayTodos &&
+        victoryDay != null &&
+        victoryDay.todos.every((todo) => todo.done);
+
+    // Goal의 모든 목표가 완료되었는지 확인
+    bool goalsCompleted =
+        hasGoals &&
+        dateGoals.every((goal) => goal.currentAmount >= goal.targetAmount);
+
+    // 모든 목표가 완료되었는지 확인
+    bool allCompleted =
+        (hasVictoryDayTodos ? victoryDayCompleted : true) &&
+        (hasGoals ? goalsCompleted : true);
+
+    if (allCompleted) {
+      return Theme.of(context).primaryColor; // 모든 목표 완료 시 primary color 배경
+    } else {
+      // 일부 완료된 경우 반반 색상 (이미지에서는 구현하지 않음)
+      return Colors.grey.shade200;
+    }
+  }
+
+  Widget _getDayContent(
+    DateTime date,
+    VictoryDay? victoryDay,
+    bool isSelected,
+  ) {
+    final dateKey = _formatDate(date);
+
+    // 해당 날짜의 Goal 데이터 확인
+    List<Goal> dateGoals = _goals
+        .where((goal) => goal.startDate == dateKey)
+        .toList();
+
+    // VictoryDay와 Goal 데이터 모두 확인하여 완료 상태 판단
+    bool hasVictoryDayTodos = victoryDay != null && victoryDay.todos.isNotEmpty;
+    bool hasGoals = dateGoals.isNotEmpty;
+
+    // VictoryDay의 모든 todo가 완료되었는지 확인
+    bool victoryDayCompleted =
+        hasVictoryDayTodos &&
+        victoryDay != null &&
+        victoryDay.todos.every((todo) => todo.done);
+
+    // Goal의 모든 목표가 완료되었는지 확인
+    bool goalsCompleted =
+        hasGoals &&
+        dateGoals.every((goal) => goal.currentAmount >= goal.targetAmount);
+
+    // 모든 목표가 완료되었는지 확인
+    bool allCompleted =
+        (hasVictoryDayTodos ? victoryDayCompleted : true) &&
+        (hasGoals ? goalsCompleted : true);
+
+    // 오늘 날짜인지 확인
+    bool isToday = _isToday(date);
+
+    // Goal이 있고 완료된 경우에만 체크 아이콘 표시
+    if (allCompleted && hasGoals) {
+      return Icon(Icons.check, color: Colors.white, size: 16);
+    } else {
+      return Text(
+        date.day.toString(),
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+          color: isToday
+              ? Theme.of(context).primaryColor
+              : Colors.grey.shade600,
+          fontSize: 12,
+        ),
+      );
+    }
   }
 
   Color _getDayColor(DateTime date, bool isToday, bool isSelected) {
@@ -779,10 +924,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                   // + 버튼 영역 (오른쪽)
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => _incrementGoalProgress(goal),
                     child: Container(
                       width: 32,
                       height: 32,
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: isCompleted
                             ? Colors.transparent
@@ -853,6 +1000,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _incrementGoalProgress(Goal goal) {
+    print('=== _incrementGoalProgress called ===');
+    print('Goal: ${goal.title}');
+    print('Current amount: ${goal.currentAmount}');
+    print('Target amount: ${goal.targetAmount}');
+
     if (goal.currentAmount < goal.targetAmount) {
       setState(() {
         final updatedGoal = goal.copyWith(
@@ -861,9 +1013,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final index = _goals.indexWhere((g) => g.id == goal.id);
         if (index != -1) {
           _goals[index] = updatedGoal;
+          print('Goal updated: ${updatedGoal.currentAmount}');
         }
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
+    } else {
+      print('Goal already completed');
     }
   }
 }

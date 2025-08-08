@@ -85,8 +85,7 @@ class GoalService {
         final updatedGoal = goals[goalIndex].copyWith(
           currentAmount: newProgress,
         );
-        goals[goalIndex] = updatedGoal;
-        await saveGoals(goals);
+        await saveGoal(updatedGoal);
       }
     } catch (e) {
       debugPrint('Error updating goal progress: $e');

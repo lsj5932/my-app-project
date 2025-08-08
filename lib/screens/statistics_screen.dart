@@ -34,6 +34,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
+        top: false,
         child: Padding(
           padding: const EdgeInsets.only(top: 10.0),
           child: RefreshIndicator(

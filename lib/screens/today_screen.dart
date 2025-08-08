@@ -126,6 +126,7 @@ class _TodayScreenState extends State<TodayScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
             Expanded(
