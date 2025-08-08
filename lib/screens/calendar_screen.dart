@@ -19,7 +19,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   final StorageService _storageService = StorageService();
   final GoalService _goalService = GoalService();
   DateTime _selectedDate = DateTime.now();
-  DateTime? _selectedDay;
+  DateTime? _selectedDay = DateTime.now();
   bool _isWeeklyView = true;
   Map<String, VictoryDay> _victoryDays = {};
   List<Goal> _goals = [];
