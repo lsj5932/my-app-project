@@ -408,12 +408,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
             (hasVictoryDayTodos ? victoryDayCompleted : true) &&
             (hasGoals ? goalsCompleted : true);
 
-        // 오늘 날짜에 테두리 적용
-        bool isTodayBorder = _isToday(date);
-
-        // Goal이 있는 날짜에 테두리 적용 (완료되지 않은 경우만)
-        bool hasGoalBorder = hasGoals && !allCompleted;
-
         return GestureDetector(
           onTap: () => _selectDay(date),
           child: Container(
@@ -421,29 +415,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
-              border: isTodayBorder || hasGoalBorder
-                  ? Border.all(
-                      color: isTodayBorder
-                          ? Colors.black
-                          : Theme.of(context).primaryColor,
-                      width: isTodayBorder ? 2 : 3,
-                    )
-                  : null,
-              boxShadow: isTodayBorder || hasGoalBorder
-                  ? [
-                      BoxShadow(
-                        color:
-                            (isTodayBorder
-                                    ? Colors.black
-                                    : Theme.of(context).primaryColor)
-                                .withValues(alpha: 0.5),
-                        blurRadius: 4,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
             ),
-            child: Center(child: _getDayContent(date, victoryDay, isSelected)),
+            child: Stack(
+              children: [
+                // 목표가 있지만 완료되지 않은 경우 상하 2분할 배경
+                if (hasGoals && !allCompleted)
+                  Positioned.fill(
+                    child: Column(
+                      children: [
+                        // 상단 회색 부분
+                        Expanded(
+                          flex: 1,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade200,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(20),
+                                topRight: Radius.circular(20),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // 하단 primary color 부분
+                        Expanded(
+                          flex: 1,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor,
+                              borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(20),
+                                bottomRight: Radius.circular(20),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                // 날짜 내용
+                Center(child: _getDayContent(date, victoryDay, isSelected)),
+              ],
+            ),
           ),
         );
       },
@@ -514,23 +526,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
             (hasVictoryDayTodos ? victoryDayCompleted : true) &&
             (hasGoals ? goalsCompleted : true);
 
-        // 오늘 날짜에 테두리 적용
-        bool isTodayBorder = _isToday(date);
-
-        // Goal이 있는 날짜에 테두리 적용 (완료되지 않은 경우만)
-        bool hasGoalBorder = hasGoals && !allCompleted;
-
         // 디버깅용 출력
         if (allCompleted) {
           print(
             'Completed date: $dateKey, todos: ${victoryDay?.todos.map((t) => '${t.text}: ${t.done}').toList()}, goals: ${dateGoals.map((g) => '${g.title}: ${g.currentAmount}/${g.targetAmount}').toList()}',
           );
-        }
-        if (isTodayBorder) {
-          print('Today border applied to: $dateKey');
-        }
-        if (hasGoalBorder) {
-          print('Goal border applied to: $dateKey');
         }
 
         return GestureDetector(
@@ -540,29 +540,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
-              border: isTodayBorder || hasGoalBorder
-                  ? Border.all(
-                      color: isTodayBorder
-                          ? Colors.black
-                          : Theme.of(context).primaryColor,
-                      width: isTodayBorder ? 2 : 3,
-                    )
-                  : null,
-              boxShadow: isTodayBorder || hasGoalBorder
-                  ? [
-                      BoxShadow(
-                        color:
-                            (isTodayBorder
-                                    ? Colors.black
-                                    : Theme.of(context).primaryColor)
-                                .withValues(alpha: 0.5),
-                        blurRadius: 4,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
             ),
-            child: Center(child: _getDayContent(date, victoryDay, isSelected)),
+            child: Stack(
+              children: [
+                // 목표가 있지만 완료되지 않은 경우 상하 2분할 배경
+                if (hasGoals && !allCompleted)
+                  Positioned.fill(
+                    child: Column(
+                      children: [
+                        // 상단 회색 부분
+                        Expanded(
+                          flex: 1,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade200,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(20),
+                                topRight: Radius.circular(20),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // 하단 primary color 부분
+                        Expanded(
+                          flex: 1,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor,
+                              borderRadius: const BorderRadius.only(
+                                bottomLeft: Radius.circular(20),
+                                bottomRight: Radius.circular(20),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                // 날짜 내용
+                Center(child: _getDayContent(date, victoryDay, isSelected)),
+              ],
+            ),
           ),
         );
       },
@@ -571,6 +589,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Color _getDayBackgroundColor(DateTime date, VictoryDay? victoryDay) {
     final dateKey = _formatDate(date);
+    final isToday = _isToday(date);
+
+    // 오늘 날짜는 회색 배경
+    if (isToday) {
+      return Colors.grey.shade200;
+    }
 
     // 해당 날짜의 Goal 데이터 확인
     List<Goal> dateGoals = _goals
@@ -582,7 +606,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     bool hasGoals = dateGoals.isNotEmpty;
 
     if (!hasVictoryDayTodos && !hasGoals) {
-      return Colors.grey.shade200; // 목표가 없는 날은 회색
+      return Colors.white; // 목표가 없는 날은 흰색
     }
 
     // VictoryDay의 모든 todo가 완료되었는지 확인
@@ -604,8 +628,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     if (allCompleted) {
       return Theme.of(context).primaryColor; // 모든 목표 완료 시 primary color 배경
     } else {
-      // 일부 완료된 경우 반반 색상 (이미지에서는 구현하지 않음)
-      return Colors.grey.shade200;
+      // 목표가 있지만 완료되지 않은 경우 흰색 반환 (배경은 별도 위젯에서 처리)
+      return Colors.white;
     }
   }
 
