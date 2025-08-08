@@ -14,52 +14,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.grey.shade100,
       body: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.only(top: 10.0),
-          child: ListView(
-            padding: const EdgeInsets.all(16.0),
-            children: [
-              _buildSection('앱 정보', [
-                _buildInfoTile('앱 이름', 'WinDay', Icons.apps),
-                _buildInfoTile('버전', '1.0.0', Icons.info),
-                _buildInfoTile('개발자', 'WinDay Team', Icons.person),
-              ]),
-              const SizedBox(height: 24),
-              _buildSection('데이터 관리', [
-                _buildActionTile(
-                  '모든 데이터 삭제',
-                  '저장된 모든 기록을 영구적으로 삭제합니다',
-                  Icons.delete_forever,
-                  Colors.red,
-                  () async {
-                    await _storageService.clearAllData();
-                    if (mounted) {
-                      _showSuccessDialog('모든 데이터가 삭제되었습니다.');
-                    }
-                  },
-                ),
-              ]),
-              const SizedBox(height: 24),
-              _buildSection('앱 정보', [
-                _buildActionTile(
-                  '개발자에게 문의',
-                  '버그 리포트 및 기능 제안',
-                  Icons.email,
-                  Colors.black,
-                  () => _showContactDialog(),
-                ),
-                _buildActionTile(
-                  '개인정보 처리방침',
-                  '개인정보 수집 및 이용에 대한 안내',
-                  Icons.privacy_tip,
-                  Colors.black,
-                  () => _showPrivacyDialog(),
-                ),
-              ]),
-            ],
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                _buildSection('앱 정보', [
+                  _buildInfoTile('앱 이름', 'WinDay', Icons.apps),
+                  _buildInfoTile('버전', '1.0.0', Icons.info),
+                  _buildInfoTile('개발자', 'WinDay Team', Icons.person),
+                ]),
+                const SizedBox(height: 24),
+                // 데이터 관리 섹션 제거됨
+                // const SizedBox(height: 24),
+                _buildSection('앱 정보', [
+                  _buildActionTile(
+                    '개발자에게 문의',
+                    '버그 리포트 및 기능 제안',
+                    Icons.email,
+                    Colors.black,
+                    () => _showContactDialog(),
+                  ),
+                  _buildActionTile(
+                    '개인정보 처리방침',
+                    '개인정보 수집 및 이용에 대한 안내',
+                    Icons.privacy_tip,
+                    Colors.black,
+                    () => _showPrivacyDialog(),
+                  ),
+                ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -81,9 +72,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         Card(
-          elevation: 2,
+          elevation: 0,
           color: Colors.white,
-          child: Column(children: children),
+          child: Column(
+            children: ListTile.divideTiles(
+              context: context,
+              tiles: children,
+              color: Colors.grey.shade200,
+            ).toList(),
+          ),
         ),
       ],
     );
@@ -94,7 +91,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       leading: Icon(icon, color: Colors.black),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right, color: Colors.grey),
     );
   }
 
