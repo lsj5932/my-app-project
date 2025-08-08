@@ -41,18 +41,35 @@ class Goal {
   }
 
   factory Goal.fromJson(Map<String, dynamic> json) {
-    return Goal(
-      id: json['id'],
-      title: json['title'],
-      icon: json['icon'],
-      targetAmount: json['targetAmount'],
-      currentAmount: json['currentAmount'] ?? 0,
-      repeatCycle: json['repeatCycle'],
-      startDate: json['startDate'],
-      endDate: json['endDate'],
-      notificationTime: json['notificationTime'],
-      color: Color(json['color']),
-    );
+    try {
+      return Goal(
+        id: json['id'] ?? '',
+        title: json['title'] ?? '',
+        icon: json['icon'] ?? '🎯',
+        targetAmount: json['targetAmount'] ?? 1,
+        currentAmount: json['currentAmount'] ?? 0,
+        repeatCycle: json['repeatCycle'] ?? '매일',
+        startDate: json['startDate'] ?? '',
+        endDate: json['endDate'] ?? '',
+        notificationTime: json['notificationTime'] ?? '',
+        color: Color(json['color'] ?? Colors.black.value),
+      );
+    } catch (e) {
+      print('Error parsing Goal from JSON: $e');
+      // 에러 발생 시 기본값으로 Goal 생성
+      return Goal(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: '오류가 발생한 목표',
+        icon: '🎯',
+        targetAmount: 1,
+        currentAmount: 0,
+        repeatCycle: '매일',
+        startDate: '',
+        endDate: '',
+        notificationTime: '',
+        color: Colors.black,
+      );
+    }
   }
 
   Goal copyWith({
