@@ -168,7 +168,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: [
               // 상단 캘린더 영역 (주간/월간에 따라 다른 높이)
               SizedBox(
-                height: _isWeeklyView ? 160 : 400, // 주간: 160px, 월간: 400px
+                height: _isWeeklyView ? 150 : 400, // 주간: 150px, 월간: 400px
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity! > 0) {
@@ -225,9 +225,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       _buildWeekdayHeader(),
                       Expanded(
                         child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.red, width: 1),
-                          ),
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 500),
                             transitionBuilder:
@@ -254,6 +251,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
               ),
+              // 구분선
+              Container(height: 8, color: Colors.grey.shade200),
               // 하단 목표 추가 영역 (남은 공간 모두 차지)
               Expanded(child: _buildGoalAddSection()),
             ],
@@ -365,6 +364,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final startOfWeek = _currentWeekStart;
 
     return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
@@ -415,6 +415,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
+              border: isSelected
+                  ? Border.all(color: Theme.of(context).primaryColor, width: 2)
+                  : null,
             ),
             child: Stack(
               children: [
@@ -476,6 +479,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final firstWeekday = firstDayOfMonth.weekday;
 
     return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
@@ -540,6 +544,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
+              border: isSelected
+                  ? Border.all(color: Theme.of(context).primaryColor, width: 2)
+                  : null,
             ),
             child: Stack(
               children: [
@@ -607,6 +614,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     if (!hasVictoryDayTodos && !hasGoals) {
       return Colors.white; // 목표가 없는 날은 흰색
+    }
+
+    // 목표가 있는 날은 primary color에 투명도 적용
+    if (hasGoals) {
+      return Theme.of(context).primaryColor.withValues(alpha: 0.7);
     }
 
     // VictoryDay의 모든 todo가 완료되었는지 확인
@@ -772,7 +784,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     return Container(
-      color: Colors.grey.shade100, // 한단계 진한 회색 배경
+      color: Colors.white, // 흰색 배경
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -855,21 +867,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: goal.color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
               spreadRadius: 0,
             ),
           ],
         ),
+        clipBehavior: Clip.hardEdge,
         child: Stack(
           children: [
             // 진행률 배경색 (전체 영역)
             Positioned.fill(
-              child: Container(decoration: BoxDecoration(color: Colors.white)),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: goal.color.withValues(alpha: 0.1),
+                ),
+              ),
             ),
             // 진행률 채우기 (전체 영역)
             Positioned(
@@ -885,18 +903,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ),
             ),
-            // 왼쪽 색상 바 (6px) - 가장 위에 표시
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: Container(
-                width: 6,
-                decoration: BoxDecoration(
-                  color: goal.color.withValues(alpha: 0.6),
-                ),
-              ),
-            ),
+
             // 내용
             Padding(
               padding: const EdgeInsets.only(
@@ -908,7 +915,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Row(
                 children: [
                   // 아이콘
-                  Text(goal.icon, style: const TextStyle(fontSize: 24)),
+                  Text(goal.icon, style: const TextStyle(fontSize: 36)),
 
                   const SizedBox(width: 16),
 
