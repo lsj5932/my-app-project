@@ -25,6 +25,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   List<Goal> _goals = [];
   // goal 카드의 슬라이드 오프셋을 관리 (id 기반)
   final Map<String, double> _goalSlideOffsetX = {};
+  // 진행률 애니메이션을 적용할 goal id 집합 (날짜 이동 시 애니메이션 방지)
+  final Set<String> _animateProgressGoalIds = {};
   DateTime _currentWeekStart = DateTime.now().subtract(
     Duration(days: DateTime.now().weekday % 7),
   );
@@ -915,7 +917,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               top: 0,
               bottom: 0,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
+                duration:
+                    (!_animateProgressGoalIds.contains(goal.id) || isCompleted)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 350),
                 curve: Curves.easeInOut,
                 width:
                     MediaQuery.of(context).size.width *
@@ -963,49 +968,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
 
-                  // 카운터 (우측)
-                  Text(
-                    '${goal.currentAmount}/${goal.targetAmount}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  // + 버튼 영역 (오른쪽)
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _incrementGoalProgress(goal),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        shape: BoxShape.circle,
-                        border: isCompleted
-                            ? null
-                            : Border.all(
-                                color: Theme.of(context).primaryColor,
-                                width: 2,
-                              ),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          isCompleted ? Icons.check : Icons.add,
-                          color: isCompleted
-                              ? Colors.white
-                              : Theme.of(
-                                  context,
-                                ).primaryColor, // 완료시 흰색, 미완료시 primary 컬러
-                          size: 20,
+                  // 카운터 또는 체크 (우측)
+                  isCompleted
+                      ? Icon(Icons.check, color: Colors.white, size: 20)
+                      : Text(
+                          '${goal.currentAmount}/${goal.targetAmount}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).primaryColor,
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -1074,6 +1047,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     if (goal.currentAmount < goal.targetAmount) {
       setState(() {
+        _animateProgressGoalIds.add(goal.id);
         final updatedGoal = goal.copyWith(
           currentAmount: goal.currentAmount + 1,
         );
@@ -1084,6 +1058,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (!mounted) return;
+        setState(() => _animateProgressGoalIds.remove(goal.id));
+      });
     } else {
       print('Goal already completed');
     }
@@ -1097,6 +1075,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     if (goal.currentAmount > 0) {
       setState(() {
+        _animateProgressGoalIds.add(goal.id);
         final updatedGoal = goal.copyWith(
           currentAmount: goal.currentAmount - 1,
         );
@@ -1107,6 +1086,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount - 1);
+      Future.delayed(const Duration(milliseconds: 400), () {
+        if (!mounted) return;
+        setState(() => _animateProgressGoalIds.remove(goal.id));
+      });
     } else {
       print('Goal already at zero');
     }
