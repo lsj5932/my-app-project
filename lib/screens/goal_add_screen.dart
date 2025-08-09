@@ -59,9 +59,31 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                     decoration: BoxDecoration(
                       color: _selectedColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
+                      // border 제거
                     ),
                     child: Column(
                       children: [
+                        // 상단 우측 색상 선택 칩
+                        Row(
+                          children: [
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: _showColorPicker,
+                              child: Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: _selectedColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         // 아이콘 선택 (상단)
                         GestureDetector(
                           onTap: _showIconPicker,
@@ -157,27 +179,28 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                         const SizedBox(height: 24),
 
                         // 색상 선택
-                        Row(
-                          children: [
-                            // 좌측: 제목
-                            Row(
-                              children: [
-                                const Text(
-                                  '색상 선택',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const Spacer(),
-                            // 우측: 컨트롤
-                            _buildColorSelector(),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
+                        // 색상 선택 (중복이므로 비활성화)
+                        // Row(
+                        //   children: [
+                        //     // 좌측: 제목
+                        //     Row(
+                        //       children: [
+                        //         const Text(
+                        //           '색상 선택',
+                        //           style: TextStyle(
+                        //             fontSize: 16,
+                        //             fontWeight: FontWeight.w600,
+                        //             color: Colors.black87,
+                        //           ),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //     const Spacer(),
+                        //     // 우측: 컨트롤
+                        //     _buildColorSelector(),
+                        //   ],
+                        // ),
+                        // const SizedBox(height: 24),
 
                         // 시작 날짜
                         Row(
@@ -620,7 +643,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
 
       await _goalService.saveGoal(goal);
 
-      Navigator.of(context).pop();
+      // 모달 닫기는 상위에서 처리 (onGoalSaved에서 pop(true))
       widget.onGoalSaved?.call();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

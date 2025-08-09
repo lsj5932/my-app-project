@@ -1183,6 +1183,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
       _markCalendarDateForAnimation(goal.startDate);
       _syncVictoryDayFromGoals(goal.startDate);
+
+      // 완료 토스트 (goal이 막 완료된 경우)
+      final currentIndex = _goals.indexWhere((g) => g.id == goal.id);
+      final nowCompleted =
+          currentIndex != -1 &&
+          _goals[currentIndex].currentAmount >=
+              _goals[currentIndex].targetAmount;
+      if (nowCompleted && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('축하합니다! "${goal.title}" 목표를 달성했어요 🎉'),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      }
+
       Future.delayed(const Duration(milliseconds: 400), () {
         if (!mounted) return;
         setState(() => _animateProgressGoalIds.remove(goal.id));
