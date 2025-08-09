@@ -25,6 +25,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   List<Goal> _goals = [];
   // goal 카드의 슬라이드 오프셋을 관리 (id 기반)
   final Map<String, double> _goalSlideOffsetX = {};
+  // 날짜 진행률 애니메이션을 적용할 날짜 키 집합 (주간/월간 이동 시 애니메이션 방지)
+  final Set<String> _animateCalendarDateKeys = {};
   // 진행률 애니메이션을 적용할 goal id 집합 (날짜 이동 시 애니메이션 방지)
   final Set<String> _animateProgressGoalIds = {};
   DateTime _currentWeekStart = DateTime.now().subtract(
@@ -438,6 +440,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ? Border.all(color: Theme.of(context).primaryColor, width: 2)
                   : null,
             ),
+            clipBehavior: Clip.hardEdge,
             child: Stack(
               children: [
                 // 목표가 있지만 완료되지 않은 경우 비율 기반 수직 진행률 배경
@@ -466,7 +469,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             Align(
                               alignment: Alignment.bottomCenter,
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 400),
+                                duration:
+                                    _animateCalendarDateKeys.contains(dateKey)
+                                    ? const Duration(milliseconds: 400)
+                                    : Duration.zero,
                                 curve: Curves.easeInOut,
                                 height: fillHeight,
                                 decoration: BoxDecoration(
@@ -605,7 +611,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             Align(
                               alignment: Alignment.bottomCenter,
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 400),
+                                duration:
+                                    _animateCalendarDateKeys.contains(dateKey)
+                                    ? const Duration(milliseconds: 400)
+                                    : Duration.zero,
                                 curve: Curves.easeInOut,
                                 height: fillHeight,
                                 decoration: BoxDecoration(
@@ -636,11 +645,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final dateKey = _formatDate(date);
     final isToday = _isToday(date);
 
-    // 오늘 날짜는 회색 배경
-    if (isToday) {
-      return Colors.grey.shade200;
-    }
-
     // 해당 날짜의 Goal 데이터 확인
     List<Goal> dateGoals = _goals
         .where((goal) => goal.startDate == dateKey)
@@ -651,12 +655,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     bool hasGoals = dateGoals.isNotEmpty;
 
     if (!hasVictoryDayTodos && !hasGoals) {
-      return Colors.white; // 목표가 없는 날은 흰색
-    }
-
-    // 목표가 있는 날은 primary color에 투명도 적용
-    if (hasGoals) {
-      return Theme.of(context).primaryColor.withValues(alpha: 0.7);
+      // 오늘이고 목표가 없으면 기본 회색, 아니면 흰색
+      return isToday ? Colors.grey.shade200 : Colors.white;
     }
 
     // VictoryDay의 모든 todo가 완료되었는지 확인
@@ -676,10 +676,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
         (hasGoals ? goalsCompleted : true);
 
     if (allCompleted) {
+      // 오늘 날짜도 완료되면 동일하게 완료 디자인 적용
       return Theme.of(context).primaryColor; // 모든 목표 완료 시 primary color 배경
     } else {
-      // 목표가 있지만 완료되지 않은 경우 흰색 반환 (배경은 별도 위젯에서 처리)
-      return Colors.white;
+      // 오늘 날짜는 미완료면 기본 회색, 그 외는 흰색 (진행률은 별도 레이어)
+      return isToday ? Colors.grey.shade200 : Colors.white;
     }
   }
 
@@ -1073,6 +1074,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
+  void _markCalendarDateForAnimation(String dateKey) {
+    setState(() {
+      _animateCalendarDateKeys.add(dateKey);
+    });
+    Future.delayed(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() {
+        _animateCalendarDateKeys.remove(dateKey);
+      });
+    });
+  }
+
   void _incrementGoalProgress(Goal goal) {
     print('=== _incrementGoalProgress called ===');
     print('Goal: ${goal.title}');
@@ -1092,6 +1105,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
+      _markCalendarDateForAnimation(goal.startDate);
       Future.delayed(const Duration(milliseconds: 400), () {
         if (!mounted) return;
         setState(() => _animateProgressGoalIds.remove(goal.id));
@@ -1120,6 +1134,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         }
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount - 1);
+      _markCalendarDateForAnimation(goal.startDate);
       Future.delayed(const Duration(milliseconds: 400), () {
         if (!mounted) return;
         setState(() => _animateProgressGoalIds.remove(goal.id));
