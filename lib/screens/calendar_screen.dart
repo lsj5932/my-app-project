@@ -1087,18 +1087,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  void _showGoalAddDialog() {
-    showModalBottomSheet(
+  void _showGoalAddDialog() async {
+    final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => GoalAddScreen(
         onGoalSaved: () {
-          // 목표 저장 후 캘린더 화면 새로고침
-          _loadData();
+          Navigator.of(context).pop(true);
         },
       ),
     );
+
+    // 닫힘 결과 처리: 저장이면 새로고침, 아니면 취소 동작
+    if (result == true) {
+      _loadData();
+    } else {
+      // 취소 시 별도 동작이 필요하면 여기에 구현
+    }
   }
 
   void _showGoalEditDialog(Goal goal) {

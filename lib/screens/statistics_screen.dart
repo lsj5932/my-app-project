@@ -208,11 +208,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: _statistics.completionRate,
-                    backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
-                    minHeight: 8,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: _statistics.completionRate,
+                      backgroundColor: Colors.grey.shade300,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                      minHeight: 14,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -305,13 +308,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     ),
                     Expanded(
                       flex: 3,
-                      child: LinearProgressIndicator(
-                        value: count / sortedMonths.first.value,
-                        backgroundColor: Colors.grey.shade200,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Theme.of(context).primaryColor,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: count / sortedMonths.first.value,
+                          backgroundColor: Colors.grey.shade200,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Theme.of(context).primaryColor,
+                          ),
+                          minHeight: 10,
                         ),
-                        minHeight: 6,
                       ),
                     ),
                     const SizedBox(width: 8),

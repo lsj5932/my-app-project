@@ -37,47 +37,12 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
         children: [
           // 상단 핸들바
           Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 20),
+            margin: const EdgeInsets.only(top: 6, bottom: 12),
             width: 40,
             height: 4,
             decoration: BoxDecoration(
               color: Colors.grey.shade300,
               borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
-          // 헤더
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: Row(
-              children: [
-                // 좌측: 타이틀
-                const Text(
-                  '목표 추가',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                const Spacer(),
-                // 우측: 취소 버튼
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.close,
-                      color: Colors.grey.shade600,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
 
@@ -94,10 +59,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                     decoration: BoxDecoration(
                       color: _selectedColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _selectedColor.withOpacity(0.3),
-                        width: 1,
-                      ),
                     ),
                     child: Column(
                       children: [
@@ -105,7 +66,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                         GestureDetector(
                           onTap: _showIconPicker,
                           child: Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(vertical: 2),
                             child: Text(
                               _selectedIcon,
                               style: const TextStyle(fontSize: 48),
@@ -130,7 +91,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             enabledBorder: InputBorder.none,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
-                              vertical: 16,
+                              vertical: 6,
                             ),
                           ),
                           style: const TextStyle(
@@ -155,12 +116,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                Icon(
-                                  Icons.track_changes,
-                                  color: Colors.black,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
                                 const Text(
                                   '목표량',
                                   style: TextStyle(
@@ -184,12 +139,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                Icon(
-                                  Icons.repeat,
-                                  color: Colors.black,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
                                 const Text(
                                   '반복 주기',
                                   style: TextStyle(
@@ -213,12 +162,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                Icon(
-                                  Icons.palette,
-                                  color: Colors.black,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
                                 const Text(
                                   '색상 선택',
                                   style: TextStyle(
@@ -242,12 +185,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                Icon(
-                                  Icons.calendar_today,
-                                  color: Colors.black,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
                                 const Text(
                                   '시작 날짜',
                                   style: TextStyle(
