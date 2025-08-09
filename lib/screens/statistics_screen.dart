@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/statistics.dart';
 import '../services/storage_service.dart';
 import '../services/statistics_service.dart';
+import '../services/goal_service.dart';
+import '../models/victory_day.dart';
+import '../models/todo_item.dart';
 
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
@@ -12,6 +15,7 @@ class StatisticsScreen extends StatefulWidget {
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
   final StorageService _storageService = StorageService();
+  final GoalService _goalService = GoalService();
   Statistics _statistics = Statistics.empty();
 
   @override
@@ -21,8 +25,48 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Future<void> _loadData() async {
+    // VictoryDay 로드
     final data = await _storageService.loadAllVictoryDays();
-    final statistics = StatisticsService.calculateStatistics(data);
+    // Goals 로드 후 VictoryDay와 병합 (goal을 TodoItem으로 매핑)
+    final goals = await _goalService.loadGoals();
+
+    // Goals를 날짜별로 그룹화
+    final Map<String, List<TodoItem>> goalsByDate = {};
+    for (final g in goals) {
+      goalsByDate.putIfAbsent(g.startDate, () => []);
+      goalsByDate[g.startDate]!.add(
+        TodoItem(text: g.title, done: g.currentAmount >= g.targetAmount),
+      );
+    }
+
+    // VictoryDay에 goal todos 병합 (중복 텍스트는 VictoryDay 우선)
+    final Map<String, VictoryDay> merged = {};
+    for (final entry in data.entries) {
+      final key = entry.key;
+      final vd = entry.value;
+      final existingTexts = vd.todos.map((t) => t.text).toSet();
+      final extraGoalTodos = (goalsByDate[key] ?? [])
+          .where((t) => !existingTexts.contains(t.text))
+          .toList();
+      merged[key] = VictoryDay(
+        todos: [...vd.todos, ...extraGoalTodos],
+        note: vd.note,
+        date: vd.date,
+      );
+    }
+    // VictoryDay가 없고 goal만 있는 날짜도 추가
+    for (final entry in goalsByDate.entries) {
+      if (!merged.containsKey(entry.key)) {
+        final date = DateTime.parse(entry.key);
+        merged[entry.key] = VictoryDay(
+          todos: entry.value,
+          note: null,
+          date: date,
+        );
+      }
+    }
+
+    final statistics = StatisticsService.calculateStatistics(merged);
 
     setState(() {
       _statistics = statistics;

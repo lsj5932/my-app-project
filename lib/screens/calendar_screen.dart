@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/victory_day.dart';
+import '../models/todo_item.dart';
 import '../models/goal.dart';
 import '../services/storage_service.dart';
 import '../services/goal_service.dart';
@@ -1169,6 +1170,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount + 1);
       _markCalendarDateForAnimation(goal.startDate);
+      _syncVictoryDayFromGoals(goal.startDate);
       Future.delayed(const Duration(milliseconds: 400), () {
         if (!mounted) return;
         setState(() => _animateProgressGoalIds.remove(goal.id));
@@ -1176,6 +1178,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
     } else {
       print('Goal already completed');
     }
+  }
+
+  Future<void> _syncVictoryDayFromGoals(String dateKey) async {
+    // 해당 날짜의 goals를 VictoryDay todos로 반영
+    final date = DateTime.parse(dateKey);
+    final storage = StorageService();
+    final victory =
+        await storage.loadVictoryDay(date) ?? VictoryDay.empty(date: date);
+
+    final goalsOfDate = _goals.where((g) => g.startDate == dateKey).toList();
+    final todos = goalsOfDate
+        .map(
+          (g) =>
+              TodoItem(text: g.title, done: g.currentAmount >= g.targetAmount),
+        )
+        .toList();
+
+    final updated = VictoryDay(todos: todos, note: victory.note, date: date);
+    await storage.saveVictoryDay(updated);
   }
 
   void _decrementGoalProgress(Goal goal) {
@@ -1198,6 +1219,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       });
       _goalService.updateGoalProgress(goal.id, goal.currentAmount - 1);
       _markCalendarDateForAnimation(goal.startDate);
+      _syncVictoryDayFromGoals(goal.startDate);
       Future.delayed(const Duration(milliseconds: 400), () {
         if (!mounted) return;
         setState(() => _animateProgressGoalIds.remove(goal.id));
