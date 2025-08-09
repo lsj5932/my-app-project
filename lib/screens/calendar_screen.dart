@@ -172,7 +172,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: [
               // 상단 캘린더 영역 (주간/월간에 따라 다른 높이)
               SizedBox(
-                height: _isWeeklyView ? 150 : 400, // 주간: 150px, 월간: 400px
+                height: _isWeeklyView
+                    ? (() {
+                        final double screenWidth = MediaQuery.of(
+                          context,
+                        ).size.width;
+                        const double horizontalPadding = 32.0; // 좌우 16씩
+                        final double dateCellSize =
+                            (screenWidth - horizontalPadding) / 7.0;
+                        const double calendarHeaderHeight = 44.0;
+                        const double weekdayHeaderHeight = 28.0;
+                        return calendarHeaderHeight +
+                            weekdayHeaderHeight +
+                            dateCellSize +
+                            26.0;
+                      })()
+                    : 400, // 월간: 고정
                 child: GestureDetector(
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity! > 0) {
@@ -415,7 +430,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         return GestureDetector(
           onTap: () => _selectDay(date),
           child: Container(
-            margin: const EdgeInsets.all(2),
+            margin: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
@@ -425,38 +440,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
             child: Stack(
               children: [
-                // 목표가 있지만 완료되지 않은 경우 상하 2분할 배경
+                // 목표가 있지만 완료되지 않은 경우 비율 기반 수직 진행률 배경
                 if (hasGoals && !allCompleted)
                   Positioned.fill(
-                    child: Column(
-                      children: [
-                        // 상단 회색 부분
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(20),
-                                topRight: Radius.circular(20),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final int totalGoals = dateGoals.length;
+                        final int completedGoalsCount = dateGoals
+                            .where((g) => g.currentAmount >= g.targetAmount)
+                            .length;
+                        final double ratio = totalGoals > 0
+                            ? completedGoalsCount / totalGoals
+                            : 0.0;
+                        final double fillHeight = constraints.maxHeight * ratio;
+                        return Stack(
+                          children: [
+                            // 전체 회색 배경
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                          ),
-                        ),
-                        // 하단 primary color 부분
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(20),
-                                bottomRight: Radius.circular(20),
+                            // 완료 비율만큼 하단에서 채우기
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 400),
+                                curve: Curves.easeInOut,
+                                height: fillHeight,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).primaryColor,
+                                  borderRadius: const BorderRadius.only(
+                                    bottomLeft: Radius.circular(20),
+                                    bottomRight: Radius.circular(20),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ),
                 // 날짜 내용
@@ -544,7 +568,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         return GestureDetector(
           onTap: () => _selectDay(date),
           child: Container(
-            margin: const EdgeInsets.all(2),
+            margin: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: _getDayBackgroundColor(date, victoryDay),
               borderRadius: BorderRadius.circular(20),
@@ -552,40 +576,50 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ? Border.all(color: Theme.of(context).primaryColor, width: 2)
                   : null,
             ),
+            clipBehavior: Clip.hardEdge,
             child: Stack(
               children: [
                 // 목표가 있지만 완료되지 않은 경우 상하 2분할 배경
                 if (hasGoals && !allCompleted)
                   Positioned.fill(
-                    child: Column(
-                      children: [
-                        // 상단 회색 부분
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade200,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(20),
-                                topRight: Radius.circular(20),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final int totalGoals = dateGoals.length;
+                        final int completedGoalsCount = dateGoals
+                            .where((g) => g.currentAmount >= g.targetAmount)
+                            .length;
+                        final double ratio = totalGoals > 0
+                            ? completedGoalsCount / totalGoals
+                            : 0.0;
+                        final double fillHeight = constraints.maxHeight * ratio;
+                        return Stack(
+                          children: [
+                            // 전체 회색 배경
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                          ),
-                        ),
-                        // 하단 primary color 부분
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(20),
-                                bottomRight: Radius.circular(20),
+                            // 완료 비율만큼 하단에서 채우기
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 400),
+                                curve: Curves.easeInOut,
+                                height: fillHeight,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).primaryColor,
+                                  borderRadius: const BorderRadius.only(
+                                    bottomLeft: Radius.circular(20),
+                                    bottomRight: Radius.circular(20),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ),
                 // 날짜 내용
