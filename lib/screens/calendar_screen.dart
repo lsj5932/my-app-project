@@ -830,7 +830,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildGoalAddSection() {
-    List<Goal> goalsToShow = _goals;
+    // 주/월 이동 시 전체 goal이 노출되는 것을 방지하기 위해 기본값은 빈 목록
+    List<Goal> goalsToShow = [];
 
     if (_selectedDay != null) {
       final selectedDateKey = _formatDate(_selectedDay!);
