@@ -544,7 +544,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 curve: Curves.easeInOut,
                                 height: fillHeight,
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
+                                  color: Theme.of(
+                                    context,
+                                  ).primaryColor.withValues(alpha: 0.7),
                                   borderRadius: const BorderRadius.only(
                                     bottomLeft: Radius.circular(20),
                                     bottomRight: Radius.circular(20),
@@ -686,7 +688,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 curve: Curves.easeInOut,
                                 height: fillHeight,
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
+                                  color: Theme.of(
+                                    context,
+                                  ).primaryColor.withValues(alpha: 0.7),
                                   borderRadius: const BorderRadius.only(
                                     bottomLeft: Radius.circular(20),
                                     bottomRight: Radius.circular(20),
@@ -744,8 +748,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
         (hasGoals ? goalsCompleted : true);
 
     if (allCompleted) {
-      // 오늘 날짜도 완료되면 동일하게 완료 디자인 적용
-      return Theme.of(context).primaryColor; // 모든 목표 완료 시 primary color 배경
+      // 오늘 날짜도 완료되면 동일하게 완료 디자인 적용 (투명도 0.7)
+      return Theme.of(context).primaryColor.withValues(alpha: 0.7);
     } else {
       // 오늘 날짜는 미완료면 기본 회색, 그 외는 흰색 (진행률은 별도 레이어)
       return isToday ? Colors.grey.shade200 : Colors.white;
