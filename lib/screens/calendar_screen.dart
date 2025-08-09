@@ -170,90 +170,69 @@ class _CalendarScreenState extends State<CalendarScreen> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.only(top: 0.0),
-          child: Column(
+          child: Stack(
             children: [
-              // 상단 캘린더 영역 (주간/월간에 따라 다른 높이)
-              SizedBox(
-                height: _isWeeklyView
-                    ? (() {
-                        final double screenWidth = MediaQuery.of(
-                          context,
-                        ).size.width;
-                        const double horizontalPadding = 32.0; // 좌우 16씩
-                        final double dateCellSize =
-                            (screenWidth - horizontalPadding) / 7.0;
-                        const double calendarHeaderHeight = 44.0;
-                        const double weekdayHeaderHeight = 28.0;
-                        return calendarHeaderHeight +
-                            weekdayHeaderHeight +
-                            dateCellSize +
-                            26.0;
-                      })()
-                    : 400, // 월간: 고정
-                child: GestureDetector(
-                  onHorizontalDragEnd: (details) {
-                    if (details.primaryVelocity! > 0) {
-                      // 오른쪽으로 스와이프
-                      if (_isWeeklyView) {
-                        _goToPreviousWeek();
-                      } else {
-                        _goToPreviousMonth();
-                      }
-                    } else if (details.primaryVelocity! < 0) {
-                      // 왼쪽으로 스와이프
-                      if (_isWeeklyView) {
-                        _goToNextWeek();
-                      } else {
-                        _goToNextMonth();
-                      }
-                    }
-                  },
-                  onVerticalDragEnd: (details) {
-                    if (details.primaryVelocity! < 0) {
-                      // 아래로 스와이프 (월간 뷰로 전환)
-                      setState(() {
-                        _isWeeklyView = false;
-                      });
-                    } else if (details.primaryVelocity! > 0) {
-                      // 위로 스와이프 (주간 뷰로 전환)
-                      setState(() {
-                        _isWeeklyView = true;
-                      });
-                    }
-                  },
-                  child: Column(
-                    children: [
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 400),
-                        transitionBuilder:
-                            (Widget child, Animation<double> animation) {
-                              return SlideTransition(
-                                position:
-                                    Tween<Offset>(
-                                      begin: const Offset(1.0, 0.0),
-                                      end: Offset.zero,
-                                    ).animate(
-                                      CurvedAnimation(
-                                        parent: animation,
-                                        curve: Curves.easeInOut,
-                                      ),
-                                    ),
-                                child: child,
-                              );
-                            },
-                        child: _buildCalendarHeader(),
-                      ),
-                      _buildWeekdayHeader(),
-                      Expanded(
-                        child: Container(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 500),
+              Column(
+                children: [
+                  // 상단 캘린더 영역 (주간/월간에 따라 다른 높이)
+                  SizedBox(
+                    height: _isWeeklyView
+                        ? (() {
+                            final double screenWidth = MediaQuery.of(
+                              context,
+                            ).size.width;
+                            const double horizontalPadding = 32.0; // 좌우 16씩
+                            final double dateCellSize =
+                                (screenWidth - horizontalPadding) / 7.0;
+                            const double calendarHeaderHeight = 44.0;
+                            const double weekdayHeaderHeight = 28.0;
+                            return calendarHeaderHeight +
+                                weekdayHeaderHeight +
+                                dateCellSize +
+                                26.0;
+                          })()
+                        : 400, // 월간: 고정
+                    child: GestureDetector(
+                      onHorizontalDragEnd: (details) {
+                        if (details.primaryVelocity! > 0) {
+                          // 오른쪽으로 스와이프
+                          if (_isWeeklyView) {
+                            _goToPreviousWeek();
+                          } else {
+                            _goToPreviousMonth();
+                          }
+                        } else if (details.primaryVelocity! < 0) {
+                          // 왼쪽으로 스와이프
+                          if (_isWeeklyView) {
+                            _goToNextWeek();
+                          } else {
+                            _goToNextMonth();
+                          }
+                        }
+                      },
+                      onVerticalDragEnd: (details) {
+                        if (details.primaryVelocity! < 0) {
+                          // 아래로 스와이프 (월간 뷰로 전환)
+                          setState(() {
+                            _isWeeklyView = false;
+                          });
+                        } else if (details.primaryVelocity! > 0) {
+                          // 위로 스와이프 (주간 뷰로 전환)
+                          setState(() {
+                            _isWeeklyView = true;
+                          });
+                        }
+                      },
+                      child: Column(
+                        children: [
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 400),
                             transitionBuilder:
                                 (Widget child, Animation<double> animation) {
                                   return SlideTransition(
                                     position:
                                         Tween<Offset>(
-                                          begin: const Offset(0.0, -1.0),
+                                          begin: const Offset(1.0, 0.0),
                                           end: Offset.zero,
                                         ).animate(
                                           CurvedAnimation(
@@ -264,18 +243,102 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     child: child,
                                   );
                                 },
-                            child: _buildCalendar(),
+                            child: _buildCalendarHeader(),
+                          ),
+                          _buildWeekdayHeader(),
+                          Expanded(
+                            child: Container(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 500),
+                                transitionBuilder:
+                                    (
+                                      Widget child,
+                                      Animation<double> animation,
+                                    ) {
+                                      return SlideTransition(
+                                        position:
+                                            Tween<Offset>(
+                                              begin: const Offset(0.0, -1.0),
+                                              end: Offset.zero,
+                                            ).animate(
+                                              CurvedAnimation(
+                                                parent: animation,
+                                                curve: Curves.easeInOut,
+                                              ),
+                                            ),
+                                        child: child,
+                                      );
+                                    },
+                                child: _buildCalendar(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // 구분선
+                  Container(height: 8, color: Colors.grey.shade200),
+                  // 하단 목표 추가 영역 (남은 공간 모두 차지)
+                  Expanded(child: _buildGoalAddSection()),
+                ],
+              ),
+              // 오늘 플로팅 버튼
+              if (_selectedDay == null ||
+                  !(_selectedDay!.year == DateTime.now().year &&
+                      _selectedDay!.month == DateTime.now().month &&
+                      _selectedDay!.day == DateTime.now().day))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24,
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: () {
+                        final now = DateTime.now();
+                        setState(() {
+                          _selectedDay = now;
+                          _selectedDate = DateTime(now.year, now.month, 1);
+                          _currentWeekStart = now.subtract(
+                            Duration(days: now.weekday % 7),
+                          );
+                          _isWeeklyView = true;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          '오늘',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w700,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black12,
+                                blurRadius: 3,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              // 구분선
-              Container(height: 8, color: Colors.grey.shade200),
-              // 하단 목표 추가 영역 (남은 공간 모두 차지)
-              Expanded(child: _buildGoalAddSection()),
             ],
           ),
         ),
