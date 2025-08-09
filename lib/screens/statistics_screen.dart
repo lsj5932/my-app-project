@@ -76,7 +76,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.grey.shade100,
       body: SafeArea(
         top: false,
         child: Padding(
@@ -88,13 +88,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildOverviewCard(),
-                  const SizedBox(height: 16),
-                  _buildStreakCard(),
-                  const SizedBox(height: 16),
                   _buildProgressCard(),
                   const SizedBox(height: 16),
                   _buildMonthlyStatsCard(),
+                  const SizedBox(height: 16),
+                  _buildOverviewCard(),
                 ],
               ),
             ),
@@ -106,7 +104,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   Widget _buildOverviewCard() {
     return Card(
-      elevation: 2,
+      elevation: 0,
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -173,55 +172,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   Widget _buildStreakCard() {
-    return Card(
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.local_fire_department, color: Colors.orange),
-                const SizedBox(width: 8),
-                Text(
-                  '연속 달성',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatItem(
-                    '현재 연속',
-                    _statistics.streakText,
-                    Icons.whatshot,
-                    Colors.red,
-                  ),
-                ),
-                Expanded(
-                  child: _buildStatItem(
-                    '최고 기록',
-                    _statistics.longestStreakText,
-                    Icons.emoji_events,
-                    Colors.amber,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildProgressCard() {
     return Card(
-      elevation: 2,
+      elevation: 0,
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -309,7 +266,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     sortedMonths.sort((a, b) => b.key.compareTo(a.key));
 
     return Card(
-      elevation: 2,
+      elevation: 0,
+      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

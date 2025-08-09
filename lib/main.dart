@@ -45,6 +45,11 @@ class WinDayApp extends StatelessWidget {
           ),
         ),
       ),
+      builder: (context, child) => MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const HomeScreen(),
     );
   }
