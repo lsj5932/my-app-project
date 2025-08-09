@@ -32,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.only(top: _currentIndex == 0 ? 10 : 0),
           child: _screens[_currentIndex],
         ),
       ),

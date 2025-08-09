@@ -106,24 +106,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _goToPreviousMonth() {
     setState(() {
       _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1);
+      _selectedDay = null; // 다른 월로 이동 시 오늘 버튼 노출을 위해 선택 해제
     });
   }
 
   void _goToPreviousWeek() {
     setState(() {
       _currentWeekStart = _currentWeekStart.subtract(const Duration(days: 7));
+      _selectedDay = null; // 다른 주로 이동 시 오늘 버튼 노출을 위해 선택 해제
     });
   }
 
   void _goToNextWeek() {
     setState(() {
       _currentWeekStart = _currentWeekStart.add(const Duration(days: 7));
+      _selectedDay = null; // 다른 주로 이동 시 오늘 버튼 노출을 위해 선택 해제
     });
   }
 
   void _goToNextMonth() {
     setState(() {
       _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1);
+      _selectedDay = null; // 다른 월로 이동 시 오늘 버튼 노출을 위해 선택 해제
     });
   }
 
@@ -914,9 +918,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
+        // color: Colors.grey.shade50,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200, width: 1),
+        // border: Border.all(color: Colors.grey.shade200, width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -925,17 +929,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(16),
-              ),
+
               child: Icon(
                 _selectedDay != null ? Icons.event_busy : Icons.flag_outlined,
                 size: 48,
                 color: Colors.grey.shade400,
               ),
             ),
-            const SizedBox(height: 20),
+
             Text(
               _selectedDay != null ? '해당 날짜에 기록이 없습니다' : '등록된 목표가 없습니다',
               style: TextStyle(
