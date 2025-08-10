@@ -804,22 +804,30 @@ class _RepeatCycleBottomSheet extends StatefulWidget {
 }
 
 class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
-  String _selectedTab = '없음';
-  String _selectedValue = '반복 없음';
+  String _selectedTab = '매일';
+  String _selectedValue = '매일';
+  int _dailyInterval = 1; // 매일 간격 (1일마다)
+  Set<String> _selectedDays = {'일', '월', '화', '수', '목', '금'}; // 선택된 요일들
 
   @override
   void initState() {
     super.initState();
     _selectedValue = widget.currentValue;
     // 현재 값에 따라 탭 설정
-    if (_selectedValue == '반복 없음') {
-      _selectedTab = '없음';
-    } else if (_selectedValue.contains('매일')) {
+    if (_selectedValue.contains('매일')) {
       _selectedTab = '매일';
     } else if (_selectedValue.contains('매주')) {
       _selectedTab = '매주';
+      // 기존 선택된 요일 파싱 (예: "일,월,화,수,목,금" -> Set으로 변환)
+      if (_selectedValue.contains(',')) {
+        _selectedDays = _selectedValue.replaceAll('매주 ', '').split(',').toSet();
+      }
     } else if (_selectedValue.contains('매월')) {
       _selectedTab = '매월';
+    } else {
+      _selectedTab = '매일';
+      _selectedValue = '1일마다';
+      _dailyInterval = 1;
     }
   }
 
@@ -871,7 +879,6 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
               ),
               child: Row(
                 children: [
-                  _buildTabButton('없음'),
                   _buildTabButton('매일'),
                   _buildTabButton('매주'),
                   _buildTabButton('매월'),
@@ -922,14 +929,13 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
             _selectedTab = tab;
             // 탭 변경 시 기본값 설정
             switch (tab) {
-              case '없음':
-                _selectedValue = '반복 없음';
-                break;
               case '매일':
-                _selectedValue = '매일';
+                _selectedValue = '1일마다';
+                _dailyInterval = 1;
                 break;
               case '매주':
-                _selectedValue = '매주';
+                _selectedValue = '매주 일,월,화,수,목,금';
+                _selectedDays = {'일', '월', '화', '수', '목', '금'};
                 break;
               case '매월':
                 _selectedValue = '매월';
@@ -969,27 +975,10 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
 
   Widget _buildTabContent() {
     switch (_selectedTab) {
-      case '없음':
-        return const Center(
-          child: Text(
-            '반복 없음',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-        );
       case '매일':
-        return const Center(
-          child: Text(
-            '매일 옵션 (추후 구현)',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-        );
+        return _buildDailyOptions();
       case '매주':
-        return const Center(
-          child: Text(
-            '매주 옵션 (추후 구현)',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-        );
+        return _buildWeeklyOptions();
       case '매월':
         return const Center(
           child: Text(
@@ -1000,5 +989,144 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
       default:
         return const SizedBox.shrink();
     }
+  }
+
+  Widget _buildDailyOptions() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          // 간격 설정 UI
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // 감소 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_dailyInterval > 1) {
+                    setState(() {
+                      _dailyInterval--;
+                      _selectedValue = '${_dailyInterval}일마다';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.remove,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 중앙 표시 영역
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${_dailyInterval}일마다',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 증가 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_dailyInterval < 6) {
+                    setState(() {
+                      _dailyInterval++;
+                      _selectedValue = '${_dailyInterval}일마다';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white, size: 20),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWeeklyOptions() {
+    final days = ['일', '월', '화', '수', '목', '금', '토'];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          // 요일 선택 UI
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: days.map((day) {
+              final isSelected = _selectedDays.contains(day);
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      _selectedDays.remove(day);
+                    } else {
+                      _selectedDays.add(day);
+                    }
+                    // 선택된 요일들을 정렬하여 문자열로 변환
+                    final sortedDays = _selectedDays.toList()
+                      ..sort((a, b) {
+                        return days.indexOf(a).compareTo(days.indexOf(b));
+                      });
+                    _selectedValue = '매주 ${sortedDays.join(',')}';
+                  });
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.grey.shade800
+                        : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      day,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
   }
 }
