@@ -515,17 +515,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // 전체 goal의 진행률 합계 계산
-                        double totalProgress = 0.0;
-                        double maxProgress = 0.0;
+                        // 목표 개수 대비 완료 개수 계산
+                        final int totalGoals = dateGoals.length;
+                        final int completedGoals = dateGoals
+                            .where(
+                              (goal) => goal.currentAmount >= goal.targetAmount,
+                            )
+                            .length;
 
-                        for (final goal in dateGoals) {
-                          totalProgress += goal.currentAmount.toDouble();
-                          maxProgress += goal.targetAmount.toDouble();
-                        }
-
-                        final double ratio = maxProgress > 0
-                            ? totalProgress / maxProgress
+                        final double ratio = totalGoals > 0
+                            ? completedGoals / totalGoals
                             : 0.0;
                         final double fillHeight = constraints.maxHeight * ratio;
                         return Stack(
@@ -664,17 +663,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // 전체 goal의 진행률 합계 계산
-                        double totalProgress = 0.0;
-                        double maxProgress = 0.0;
+                        // 목표 개수 대비 완료 개수 계산
+                        final int totalGoals = dateGoals.length;
+                        final int completedGoals = dateGoals
+                            .where(
+                              (goal) => goal.currentAmount >= goal.targetAmount,
+                            )
+                            .length;
 
-                        for (final goal in dateGoals) {
-                          totalProgress += goal.currentAmount.toDouble();
-                          maxProgress += goal.targetAmount.toDouble();
-                        }
-
-                        final double ratio = maxProgress > 0
-                            ? totalProgress / maxProgress
+                        final double ratio = totalGoals > 0
+                            ? completedGoals / totalGoals
                             : 0.0;
                         final double fillHeight = constraints.maxHeight * ratio;
                         return Stack(
