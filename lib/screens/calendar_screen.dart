@@ -515,12 +515,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final int totalGoals = dateGoals.length;
-                        final int completedGoalsCount = dateGoals
-                            .where((g) => g.currentAmount >= g.targetAmount)
-                            .length;
-                        final double ratio = totalGoals > 0
-                            ? completedGoalsCount / totalGoals
+                        // 전체 goal의 진행률 합계 계산
+                        double totalProgress = 0.0;
+                        double maxProgress = 0.0;
+
+                        for (final goal in dateGoals) {
+                          totalProgress += goal.currentAmount.toDouble();
+                          maxProgress += goal.targetAmount.toDouble();
+                        }
+
+                        final double ratio = maxProgress > 0
+                            ? totalProgress / maxProgress
                             : 0.0;
                         final double fillHeight = constraints.maxHeight * ratio;
                         return Stack(
@@ -659,12 +664,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Positioned.fill(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final int totalGoals = dateGoals.length;
-                        final int completedGoalsCount = dateGoals
-                            .where((g) => g.currentAmount >= g.targetAmount)
-                            .length;
-                        final double ratio = totalGoals > 0
-                            ? completedGoalsCount / totalGoals
+                        // 전체 goal의 진행률 합계 계산
+                        double totalProgress = 0.0;
+                        double maxProgress = 0.0;
+
+                        for (final goal in dateGoals) {
+                          totalProgress += goal.currentAmount.toDouble();
+                          maxProgress += goal.targetAmount.toDouble();
+                        }
+
+                        final double ratio = maxProgress > 0
+                            ? totalProgress / maxProgress
                             : 0.0;
                         final double fillHeight = constraints.maxHeight * ratio;
                         return Stack(
@@ -1300,15 +1310,35 @@ class _CalendarScreenState extends State<CalendarScreen> {
         await storage.loadVictoryDay(date) ?? VictoryDay.empty(date: date);
 
     final goalsOfDate = _goals.where((g) => g.startDate == dateKey).toList();
-    final todos = goalsOfDate
+
+    // 기존 VictoryDay의 todos와 goal todos를 병합
+    final existingTodos = victory.todos;
+    final goalTodos = goalsOfDate
         .map(
           (g) =>
               TodoItem(text: g.title, done: g.currentAmount >= g.targetAmount),
         )
         .toList();
 
-    final updated = VictoryDay(todos: todos, note: victory.note, date: date);
+    // 중복 제거: goal에 있는 항목은 goal 데이터로, 나머지는 기존 데이터 유지
+    final existingTexts = goalTodos.map((t) => t.text).toSet();
+    final uniqueExistingTodos = existingTodos
+        .where((todo) => !existingTexts.contains(todo.text))
+        .toList();
+
+    final mergedTodos = [...uniqueExistingTodos, ...goalTodos];
+
+    final updated = VictoryDay(
+      todos: mergedTodos,
+      note: victory.note,
+      date: date,
+    );
     await storage.saveVictoryDay(updated);
+
+    // 로컬 VictoryDay 데이터도 업데이트
+    setState(() {
+      _victoryDays[dateKey] = updated;
+    });
   }
 
   void _decrementGoalProgress(Goal goal) {

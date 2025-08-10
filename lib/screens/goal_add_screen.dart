@@ -23,6 +23,13 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   Color _selectedColor = Colors.black;
 
   @override
+  void initState() {
+    super.initState();
+    // 시작 날짜를 오늘로 설정
+    _startDate = _formatDate(DateTime.now());
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
@@ -734,7 +741,12 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
         color: _selectedColor,
       );
 
-      await _goalService.saveGoal(goal);
+      // 반복 주기에 따라 여러 날짜에 목표 생성
+      if (_repeatCycle != '반복 없음') {
+        await _goalService.saveGoalWithRepeat(goal);
+      } else {
+        await _goalService.saveGoal(goal);
+      }
 
       // 모달 닫기는 상위에서 처리 (onGoalSaved에서 pop(true))
       widget.onGoalSaved?.call();
@@ -808,6 +820,8 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
   String _selectedValue = '매일';
   int _dailyInterval = 1; // 매일 간격 (1일마다)
   Set<String> _selectedDays = {'일', '월', '화', '수', '목', '금'}; // 선택된 요일들
+  int _monthlyInterval = 1; // 매월 간격 (1개월마다)
+  int _monthlyDay = 1; // 매월 몇 일 (1일)
 
   @override
   void initState() {
@@ -824,6 +838,16 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
       }
     } else if (_selectedValue.contains('매월')) {
       _selectedTab = '매월';
+      // 기존 매월 설정 파싱 (예: "1개월마다 1일" -> interval=1, day=1)
+      if (_selectedValue.contains('개월마다')) {
+        final parts = _selectedValue.split(' ');
+        if (parts.length >= 2) {
+          _monthlyInterval = int.tryParse(parts[0]) ?? 1;
+          if (parts.length >= 3) {
+            _monthlyDay = int.tryParse(parts[2]) ?? 1;
+          }
+        }
+      }
     } else {
       _selectedTab = '매일';
       _selectedValue = '1일마다';
@@ -938,7 +962,9 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
                 _selectedDays = {'일', '월', '화', '수', '목', '금'};
                 break;
               case '매월':
-                _selectedValue = '매월';
+                _selectedValue = '1개월마다 1일';
+                _monthlyInterval = 1;
+                _monthlyDay = 1;
                 break;
             }
           });
@@ -980,12 +1006,7 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
       case '매주':
         return _buildWeeklyOptions();
       case '매월':
-        return const Center(
-          child: Text(
-            '매월 옵션 (추후 구현)',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-        );
+        return _buildMonthlyOptions();
       default:
         return const SizedBox.shrink();
     }
@@ -1124,6 +1145,160 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
                 ),
               );
             }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMonthlyOptions() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          // 간격 설정 UI
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // 감소 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_monthlyInterval > 1) {
+                    setState(() {
+                      _monthlyInterval--;
+                      _selectedValue = '${_monthlyInterval}개월마다 $_monthlyDay일';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.remove,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 중앙 표시 영역
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '${_monthlyInterval}개월마다',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 증가 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_monthlyInterval < 12) {
+                    setState(() {
+                      _monthlyInterval++;
+                      _selectedValue = '${_monthlyInterval}개월마다 $_monthlyDay일';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white, size: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          // 날짜 선택 UI
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // 감소 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_monthlyDay > 1) {
+                    setState(() {
+                      _monthlyDay--;
+                      _selectedValue = '${_monthlyInterval}개월마다 $_monthlyDay일';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.remove,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 중앙 표시 영역
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  '$_monthlyDay일',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 20),
+              // 증가 버튼
+              GestureDetector(
+                onTap: () {
+                  if (_monthlyDay < 31) {
+                    setState(() {
+                      _monthlyDay++;
+                      _selectedValue = '${_monthlyInterval}개월마다 $_monthlyDay일';
+                    });
+                  }
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade700,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white, size: 20),
+                ),
+              ),
+            ],
           ),
         ],
       ),
