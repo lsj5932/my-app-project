@@ -5,7 +5,6 @@ import '../models/goal.dart';
 import '../services/storage_service.dart';
 import '../services/goal_service.dart';
 import 'goal_add_screen.dart';
-import 'goal_edit_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
   final VoidCallback? onRefresh;
@@ -975,7 +974,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     final slideX = _goalSlideOffsetX[goal.id] ?? 0.0;
     return GestureDetector(
-      onTap: () => _showGoalEditDialog(goal),
+      onLongPress: () => _showDeleteConfirmDialog(goal),
       onHorizontalDragEnd: (details) {
         if (details.primaryVelocity == null) return;
         if (details.primaryVelocity! > 0) {
@@ -1113,23 +1112,70 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
-  void _showGoalEditDialog(Goal goal) {
-    showModalBottomSheet(
+  void _showDeleteConfirmDialog(Goal goal) {
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => GoalEditScreen(
-        goal: goal,
-        onGoalUpdated: () {
-          // 목표 수정 후 캘린더 화면 새로고침
-          _loadData();
-        },
-        onGoalDeleted: () {
-          // 목표 삭제 후 캘린더 화면 새로고침
-          _loadData();
-        },
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.delete, color: Colors.red),
+            SizedBox(width: 8),
+            Text('목표 삭제'),
+          ],
+        ),
+        content: Text('"${goal.title}" 목표를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('취소'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await _deleteGoal(goal);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('삭제'),
+          ),
+        ],
       ),
     );
+  }
+
+  Future<void> _deleteGoal(Goal goal) async {
+    try {
+      await _goalService.deleteGoal(goal.id);
+      await _loadData(); // 데이터 새로고침
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"${goal.title}" 목표가 삭제되었습니다.'),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('목표 삭제 중 오류가 발생했습니다: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      }
+    }
   }
 
   void _animateGoalSlideRightAndBack(Goal goal) {
