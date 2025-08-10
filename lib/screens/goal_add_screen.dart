@@ -15,7 +15,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   final GoalService _goalService = GoalService();
   final TextEditingController _goalController = TextEditingController();
   String _selectedIcon = '🎯';
-  String _repeatCycle = '매일';
+  String _repeatCycle = '반복 없음';
   String _targetAmount = '1';
   String _startDate = '';
   String _endDate = '미설정';
@@ -244,6 +244,38 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 24),
+
+                        // 종료 날짜
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.event_busy,
+                                  size: 18,
+                                  color: Colors.grey.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '종료 날짜',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildDateSelector(
+                              _endDate == '미설정' ? '' : _endDate,
+                              () => _showEndDateDialog(),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -335,42 +367,24 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   }
 
   Widget _buildRepeatCycleToggle() {
-    final cycles = [
-      {'label': '매일', 'value': '매일'},
-      {'label': '매주', 'value': '매주'},
-      {'label': '매월', 'value': '매월'},
-    ];
-
-    return Row(
-      children: cycles.map((cycle) {
-        final isSelected = _repeatCycle == cycle['value'];
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              _repeatCycle = cycle['value']!;
-            });
-          },
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected ? Colors.black : Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isSelected ? Colors.black : Colors.grey.shade300,
-              ),
-            ),
-            child: Text(
-              cycle['label']!,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : Colors.black87,
-              ),
-            ),
+    return GestureDetector(
+      onTap: _showRepeatCycleDialog,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Text(
+          _repeatCycle,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
           ),
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 
@@ -412,6 +426,22 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
     );
   }
 
+  void _showRepeatCycleDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _RepeatCycleBottomSheet(
+        currentValue: _repeatCycle,
+        onValueChanged: (value) {
+          setState(() {
+            _repeatCycle = value;
+          });
+          Navigator.pop(context);
+        },
+      ),
+    );
+  }
+
   void _showStartDateDialog() {
     DateTime selectedDate = DateTime.now();
     if (_startDate.isNotEmpty) {
@@ -440,6 +470,49 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
             onDateChanged: (date) {
               setState(() {
                 _startDate = _formatDate(date);
+              });
+              Navigator.pop(context);
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEndDateDialog() {
+    DateTime selectedDate = DateTime.now().add(const Duration(days: 30));
+    if (_endDate != '미설정' && _endDate.isNotEmpty) {
+      try {
+        final parts = _endDate.split('-');
+        selectedDate = DateTime(
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+          int.parse(parts[2]),
+        );
+      } catch (e) {
+        selectedDate = DateTime.now().add(const Duration(days: 30));
+      }
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('종료 날짜 선택'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: CalendarDatePicker(
+            initialDate: selectedDate,
+            firstDate: DateTime.now(),
+            lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+            onDateChanged: (date) {
+              setState(() {
+                _endDate = _formatDate(date);
               });
               Navigator.pop(context);
             },
@@ -713,5 +786,219 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   void dispose() {
     _goalController.dispose();
     super.dispose();
+  }
+}
+
+class _RepeatCycleBottomSheet extends StatefulWidget {
+  final String currentValue;
+  final Function(String) onValueChanged;
+
+  const _RepeatCycleBottomSheet({
+    required this.currentValue,
+    required this.onValueChanged,
+  });
+
+  @override
+  State<_RepeatCycleBottomSheet> createState() =>
+      _RepeatCycleBottomSheetState();
+}
+
+class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
+  String _selectedTab = '없음';
+  String _selectedValue = '반복 없음';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedValue = widget.currentValue;
+    // 현재 값에 따라 탭 설정
+    if (_selectedValue == '반복 없음') {
+      _selectedTab = '없음';
+    } else if (_selectedValue.contains('매일')) {
+      _selectedTab = '매일';
+    } else if (_selectedValue.contains('매주')) {
+      _selectedTab = '매주';
+    } else if (_selectedValue.contains('매월')) {
+      _selectedTab = '매월';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.6,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: Column(
+        children: [
+          // 상단 핸들바
+          Container(
+            margin: const EdgeInsets.only(top: 6, bottom: 12),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          // 타이틀
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Text(
+              '반복',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+          ),
+
+          // 탭 버튼들 (아이폰 스타일)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              height: 32,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  _buildTabButton('없음'),
+                  _buildTabButton('매일'),
+                  _buildTabButton('매주'),
+                  _buildTabButton('매월'),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // 탭별 옵션 영역
+          Expanded(child: _buildTabContent()),
+
+          // 확인 버튼
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.all(20),
+            child: ElevatedButton(
+              onPressed: () {
+                widget.onValueChanged(_selectedValue);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
+              ),
+              child: const Text(
+                '확인',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabButton(String tab) {
+    final isSelected = _selectedTab == tab;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _selectedTab = tab;
+            // 탭 변경 시 기본값 설정
+            switch (tab) {
+              case '없음':
+                _selectedValue = '반복 없음';
+                break;
+              case '매일':
+                _selectedValue = '매일';
+                break;
+              case '매주':
+                _selectedValue = '매주';
+                break;
+              case '매월':
+                _selectedValue = '매월';
+                break;
+            }
+          });
+        },
+        child: Container(
+          margin: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            child: Text(
+              tab,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isSelected ? Colors.black87 : Colors.grey.shade600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabContent() {
+    switch (_selectedTab) {
+      case '없음':
+        return const Center(
+          child: Text(
+            '반복 없음',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        );
+      case '매일':
+        return const Center(
+          child: Text(
+            '매일 옵션 (추후 구현)',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        );
+      case '매주':
+        return const Center(
+          child: Text(
+            '매주 옵션 (추후 구현)',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        );
+      case '매월':
+        return const Center(
+          child: Text(
+            '매월 옵션 (추후 구현)',
+            style: TextStyle(fontSize: 16, color: Colors.grey),
+          ),
+        );
+      default:
+        return const SizedBox.shrink();
+    }
   }
 }
