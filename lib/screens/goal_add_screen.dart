@@ -138,12 +138,18 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                const Text(
+                                Icon(
+                                  Icons.flag,
+                                  size: 18,
+                                  color: Colors.grey.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
                                   '목표량',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
+                                    color: Colors.grey.shade700,
                                   ),
                                 ),
                               ],
@@ -161,12 +167,18 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                const Text(
+                                Icon(
+                                  Icons.repeat,
+                                  size: 18,
+                                  color: Colors.grey.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
                                   '반복 주기',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
+                                    color: Colors.grey.shade700,
                                   ),
                                 ),
                               ],
@@ -208,12 +220,18 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             // 좌측: 제목
                             Row(
                               children: [
-                                const Text(
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 18,
+                                  color: Colors.grey.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
                                   '시작 날짜',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.black87,
+                                    color: Colors.grey.shade700,
                                   ),
                                 ),
                               ],
@@ -274,10 +292,11 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
             }
           },
           child: Container(
-            padding: const EdgeInsets.all(8),
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(8),
+              shape: BoxShape.circle,
             ),
             child: const Icon(Icons.remove, size: 20),
           ),
@@ -302,10 +321,11 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
             });
           },
           child: Container(
-            padding: const EdgeInsets.all(8),
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               color: Colors.black.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              shape: BoxShape.circle,
             ),
             child: Icon(Icons.add, size: 20, color: Colors.black),
           ),
