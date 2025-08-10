@@ -819,7 +819,7 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
   String _selectedTab = '매일';
   String _selectedValue = '매일';
   int _dailyInterval = 1; // 매일 간격 (1일마다)
-  Set<String> _selectedDays = {'일', '월', '화', '수', '목', '금'}; // 선택된 요일들
+  Set<String> _selectedDays = {}; // 선택된 요일들 (기본값: 아무 요일도 선택하지 않음)
   int _monthlyInterval = 1; // 매월 간격 (1개월마다)
   int _monthlyDay = 1; // 매월 몇 일 (1일)
 
@@ -958,8 +958,8 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
                 _dailyInterval = 1;
                 break;
               case '매주':
-                _selectedValue = '매주 일,월,화,수,목,금';
-                _selectedDays = {'일', '월', '화', '수', '목', '금'};
+                _selectedValue = '매주';
+                _selectedDays = {};
                 break;
               case '매월':
                 _selectedValue = '1개월마다 1일';
@@ -1102,6 +1102,36 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
       child: Column(
         children: [
           const SizedBox(height: 20),
+          // 안내 문구
+          if (_selectedDays.isEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.orange.shade200),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    color: Colors.orange.shade700,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '요일을 선택해주세요',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.orange.shade700,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (_selectedDays.isEmpty) const SizedBox(height: 16),
           // 요일 선택 UI
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -1116,11 +1146,15 @@ class _RepeatCycleBottomSheetState extends State<_RepeatCycleBottomSheet> {
                       _selectedDays.add(day);
                     }
                     // 선택된 요일들을 정렬하여 문자열로 변환
-                    final sortedDays = _selectedDays.toList()
-                      ..sort((a, b) {
-                        return days.indexOf(a).compareTo(days.indexOf(b));
-                      });
-                    _selectedValue = '매주 ${sortedDays.join(',')}';
+                    if (_selectedDays.isEmpty) {
+                      _selectedValue = '매주';
+                    } else {
+                      final sortedDays = _selectedDays.toList()
+                        ..sort((a, b) {
+                          return days.indexOf(a).compareTo(days.indexOf(b));
+                        });
+                      _selectedValue = '매주 ${sortedDays.join(',')}';
+                    }
                   });
                 },
                 child: Container(

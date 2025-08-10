@@ -1123,6 +1123,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _showDeleteConfirmDialog(Goal goal) {
+    // 매일/매주 반복 goal인지 확인
+    final isDailyRepeat = goal.repeatCycle.contains('일마다');
+    final isWeeklyRepeat = goal.repeatCycle.contains('매주');
+    final isRepeatGoal = isDailyRepeat || isWeeklyRepeat;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -1133,7 +1138,51 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Text('목표 삭제'),
           ],
         ),
-        content: Text('"${goal.title}" 목표를 삭제하시겠습니까?\n\n이 작업은 되돌릴 수 없습니다.'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('"${goal.title}" 목표를 삭제하시겠습니까?'),
+            const SizedBox(height: 8),
+            if (isRepeatGoal) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.orange.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.warning,
+                      color: Colors.orange.shade700,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isDailyRepeat
+                            ? '매일 반복 목표입니다.\n모든 날의 해당 목표가 함께 삭제됩니다.'
+                            : '매주 반복 목표입니다.\n모든 주의 해당 목표가 함께 삭제됩니다.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.orange.shade700,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+            const Text(
+              '이 작업은 되돌릴 수 없습니다.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -1145,7 +1194,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               await _deleteGoal(goal);
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('삭제'),
+            child: Text(isRepeatGoal ? '모두 삭제' : '삭제'),
           ),
         ],
       ),
@@ -1168,9 +1217,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
       await _loadData(); // 데이터 새로고침
 
       if (mounted) {
+        final isDailyRepeat = goal.repeatCycle.contains('일마다');
+        final isWeeklyRepeat = goal.repeatCycle.contains('매주');
+        final isRepeatGoal = isDailyRepeat || isWeeklyRepeat;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('"${goal.title}" 목표가 삭제되었습니다.'),
+            content: Text(
+              isRepeatGoal
+                  ? isDailyRepeat
+                        ? '"${goal.title}" 매일 반복 목표가 모두 삭제되었습니다.'
+                        : '"${goal.title}" 매주 반복 목표가 모두 삭제되었습니다.'
+                  : '"${goal.title}" 목표가 삭제되었습니다.',
+            ),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
             shape: RoundedRectangleBorder(

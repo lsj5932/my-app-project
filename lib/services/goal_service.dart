@@ -52,7 +52,18 @@ class GoalService {
       final prefs = await SharedPreferences.getInstance();
       final goals = await loadGoals();
 
-      goals.removeWhere((goal) => goal.id == goalId);
+      // 삭제할 goal 찾기
+      final goalToDelete = goals.firstWhere((goal) => goal.id == goalId);
+
+      // 매일/매주 반복 goal인지 확인
+      if (goalToDelete.repeatCycle.contains('일마다') ||
+          goalToDelete.repeatCycle.contains('매주')) {
+        // 매일/매주 반복 goal의 경우, 같은 title을 가진 모든 goal 삭제
+        goals.removeWhere((goal) => goal.title == goalToDelete.title);
+      } else {
+        // 단일 goal 삭제
+        goals.removeWhere((goal) => goal.id == goalId);
+      }
 
       final goalsJson = goals.map((g) => g.toJson()).toList();
       await prefs.setString(_key, jsonEncode(goalsJson));
