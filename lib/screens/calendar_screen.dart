@@ -1144,7 +1144,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<void> _deleteGoal(Goal goal) async {
     try {
-      await _goalService.deleteGoal(goal.id);
+      // VictoryDay에서 생성된 Goal인지 확인 (id가 todo.text와 같은 경우)
+      final isVictoryDayGoal = goal.id == goal.title;
+
+      if (isVictoryDayGoal) {
+        // VictoryDay 데이터에서 삭제
+        await _deleteVictoryDayGoal(goal);
+      } else {
+        // 실제 Goal 데이터베이스에서 삭제
+        await _goalService.deleteGoal(goal.id);
+      }
+
       await _loadData(); // 데이터 새로고침
 
       if (mounted) {
@@ -1175,6 +1185,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _deleteVictoryDayGoal(Goal goal) async {
+    try {
+      final selectedDateKey = _formatDate(_selectedDay!);
+      final victoryDay = _victoryDays[selectedDateKey];
+
+      if (victoryDay != null) {
+        // 해당 todo를 제거
+        victoryDay.todos.removeWhere((todo) => todo.text == goal.title);
+
+        // VictoryDay 저장
+        await _storageService.saveVictoryDay(victoryDay);
+
+        // 로컬 상태 업데이트
+        setState(() {
+          _victoryDays[selectedDateKey] = victoryDay;
+        });
+      }
+    } catch (e) {
+      print('Error deleting VictoryDay goal: $e');
+      rethrow;
     }
   }
 
