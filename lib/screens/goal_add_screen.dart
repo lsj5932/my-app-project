@@ -562,8 +562,8 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
-        height: 200,
-        padding: const EdgeInsets.all(20),
+        height: 280,
+        padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             Row(
@@ -583,9 +583,10 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
             Expanded(
               child: GridView.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
+                  crossAxisCount: 6,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 1.2,
                 ),
                 itemCount: colors.length,
                 itemBuilder: (context, index) {
@@ -599,19 +600,19 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: colors[index],
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: _selectedColor == colors[index]
                               ? Colors.black
                               : Colors.transparent,
-                          width: 3,
+                          width: 2,
                         ),
                       ),
                       child: _selectedColor == colors[index]
                           ? const Icon(
                               Icons.check,
                               color: Colors.white,
-                              size: 24,
+                              size: 18,
                             )
                           : null,
                     ),
