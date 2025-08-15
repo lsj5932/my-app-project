@@ -52,9 +52,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
       final data = await _storageService.loadAllVictoryDays();
       final goals = await _goalService.loadGoals();
 
+      // 목표 데이터 정리 확인
+      await _goalService.cleanupGoals();
+
       print('Raw data from storage: $data');
       print('Loaded ${data.length} victory days');
       print('Loaded ${goals.length} goals');
+
+      // 8월 28일 데이터 특별 확인
+      final august28Key = '2024-08-28';
+      print('=== August 28th Data Check ===');
+      print('VictoryDay for August 28: ${data[august28Key]}');
+      final august28Goals = goals
+          .where((g) => g.startDate == august28Key)
+          .toList();
+      print('Goals for August 28: ${august28Goals.length}');
+      for (final goal in august28Goals) {
+        print(
+          '  - ${goal.title} (current: ${goal.currentAmount}, target: ${goal.targetAmount})',
+        );
+      }
 
       if (data.isNotEmpty) {
         print('VictoryDay dates: ${data.keys.toList()}');
@@ -939,24 +956,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
+            if (_isWeeklyView || _selectedDay == null) ...[
+              Container(
+                padding: const EdgeInsets.all(16),
 
-              child: Icon(
-                _selectedDay != null ? Icons.event_busy : Icons.flag_outlined,
-                size: 48,
-                color: Colors.grey.shade400,
+                child: Icon(
+                  _selectedDay != null ? Icons.event_busy : Icons.flag_outlined,
+                  size: 48,
+                  color: Colors.grey.shade400,
+                ),
               ),
-            ),
 
-            Text(
-              _selectedDay != null ? '해당 날짜에 기록이 없습니다' : '등록된 목표가 없습니다',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade700,
+              Text(
+                _selectedDay != null ? '해당 날짜에 기록이 없습니다' : '등록된 목표가 없습니다',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade700,
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 8),
             Text(
               _selectedDay != null

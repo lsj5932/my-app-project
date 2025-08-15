@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'home_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -159,6 +160,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     }
   }
 
+  Future<void> _onStartPressed() async {
+    // SharedPreferences에 웰컴 스크린을 봤다는 상태 저장
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('has_seen_welcome', true);
+
+    // 홈 스크린으로 이동
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -296,11 +310,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           if (_currentPage == 0 || _currentPage == 1) {
                             _nextPage();
                           } else {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(
-                                builder: (context) => const HomeScreen(),
-                              ),
-                            );
+                            _onStartPressed();
                           }
                         },
                         style: ElevatedButton.styleFrom(

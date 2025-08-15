@@ -7,7 +7,7 @@ class StatisticsService {
       return Statistics.empty();
     }
 
-    int totalDays = victoryDays.length;
+    int totalDays = 0; // 실제 할일이 있는 날짜만 계산
     int completedDays = 0;
     int totalTodos = 0;
     int completedTodos = 0;
@@ -25,8 +25,12 @@ class StatisticsService {
       final date = DateTime.parse(entry.key);
       final monthKey = '${date.year}-${date.month.toString().padLeft(2, '0')}';
 
-      // 월별 통계
-      monthlyStats[monthKey] = (monthlyStats[monthKey] ?? 0) + 1;
+      // 할일이 있는 날짜만 총 기록일에 포함
+      if (victoryDay.todos.isNotEmpty) {
+        totalDays++;
+        // 월별 통계도 할일이 있는 날짜만 포함
+        monthlyStats[monthKey] = (monthlyStats[monthKey] ?? 0) + 1;
+      }
 
       // 전체 통계
       totalTodos += victoryDay.todos.length;

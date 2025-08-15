@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/goal.dart';
+import '../models/victory_day.dart';
+import '../services/storage_service.dart';
 import 'package:flutter/material.dart';
 
 class GoalService {
   static const String _key = 'goals_data';
+  final StorageService _storageService = StorageService();
 
   Future<void> saveGoal(Goal goal) async {
     try {
@@ -59,10 +62,19 @@ class GoalService {
       if (goalToDelete.repeatCycle.contains('일마다') ||
           goalToDelete.repeatCycle.contains('매주')) {
         // 매일/매주 반복 goal의 경우, 같은 title을 가진 모든 goal 삭제
+        final goalsToDelete = goals
+            .where((goal) => goal.title == goalToDelete.title)
+            .toList();
         goals.removeWhere((goal) => goal.title == goalToDelete.title);
+
+        // VictoryDay에서도 해당 할일들 제거
+        await _removeTodosFromVictoryDays(goalsToDelete);
       } else {
         // 단일 goal 삭제
         goals.removeWhere((goal) => goal.id == goalId);
+
+        // VictoryDay에서도 해당 할일 제거
+        await _removeTodosFromVictoryDays([goalToDelete]);
       }
 
       final goalsJson = goals.map((g) => g.toJson()).toList();
@@ -230,5 +242,63 @@ class GoalService {
     }
 
     return goalsForDate;
+  }
+
+  // VictoryDay에서 삭제된 할일들을 제거하는 메서드
+  Future<void> _removeTodosFromVictoryDays(List<Goal> goalsToDelete) async {
+    try {
+      final allVictoryDays = await _storageService.loadAllVictoryDays();
+
+      for (final goal in goalsToDelete) {
+        final dateKey = goal.startDate;
+        if (allVictoryDays.containsKey(dateKey)) {
+          final victoryDay = allVictoryDays[dateKey]!;
+
+          // 해당 할일 제목과 일치하는 TodoItem 제거
+          final updatedTodos = victoryDay.todos
+              .where((todo) => todo.text != goal.title)
+              .toList();
+
+          // 업데이트된 VictoryDay 저장
+          final updatedVictoryDay = VictoryDay(
+            todos: updatedTodos,
+            note: victoryDay.note,
+            date: victoryDay.date,
+          );
+
+          await _storageService.saveVictoryDay(updatedVictoryDay);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error removing todos from victory days: $e');
+    }
+  }
+
+  // 모든 목표 데이터를 정리하는 메서드 (디버깅용)
+  Future<void> cleanupGoals() async {
+    try {
+      final goals = await loadGoals();
+      debugPrint('=== Goal Cleanup ===');
+      debugPrint('Total goals: ${goals.length}');
+
+      for (final goal in goals) {
+        debugPrint(
+          'Goal: ${goal.title} (${goal.startDate}) - Current: ${goal.currentAmount}, Target: ${goal.targetAmount}',
+        );
+      }
+
+      // 8월 28일 특별 확인
+      final august28Goals = goals
+          .where((g) => g.startDate == '2024-08-28')
+          .toList();
+      debugPrint('August 28 goals: ${august28Goals.length}');
+      for (final goal in august28Goals) {
+        debugPrint(
+          '  - ${goal.title} (current: ${goal.currentAmount}, target: ${goal.targetAmount})',
+        );
+      }
+    } catch (e) {
+      debugPrint('Error in cleanup: $e');
+    }
   }
 }

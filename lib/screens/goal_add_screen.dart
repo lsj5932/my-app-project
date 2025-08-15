@@ -21,6 +21,7 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
   String _endDate = '미설정';
   String _notificationTime = '미설정';
   Color _selectedColor = Colors.black;
+  bool _showValidationError = false;
 
   @override
   void initState() {
@@ -66,7 +67,9 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                     decoration: BoxDecoration(
                       color: _selectedColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(16),
-                      // border 제거
+                      border: _showValidationError
+                          ? Border.all(color: Colors.red.shade400, width: 2)
+                          : null,
                     ),
                     child: Column(
                       children: [
@@ -88,10 +91,20 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                         TextField(
                           controller: _goalController,
                           textAlign: TextAlign.center,
+                          onChanged: (value) {
+                            if (_showValidationError &&
+                                value.trim().isNotEmpty) {
+                              setState(() {
+                                _showValidationError = false;
+                              });
+                            }
+                          },
                           decoration: InputDecoration(
                             hintText: '목표를 입력하세요',
-                            hintStyle: const TextStyle(
-                              color: Color(0xFF999999),
+                            hintStyle: TextStyle(
+                              color: _showValidationError
+                                  ? Colors.red.shade300
+                                  : const Color(0xFF999999),
                               fontSize: 24,
                             ),
                             border: InputBorder.none,
@@ -102,9 +115,12 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                               vertical: 6,
                             ),
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w500,
+                            color: _showValidationError
+                                ? Colors.red.shade600
+                                : Colors.black87,
                           ),
                         ),
                       ],
@@ -725,12 +741,9 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
     try {
       final goalTitle = _goalController.text.trim();
       if (goalTitle.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('목표를 입력해주세요.'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        setState(() {
+          _showValidationError = true;
+        });
         return;
       }
 

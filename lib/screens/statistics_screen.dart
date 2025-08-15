@@ -30,6 +30,22 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     // Goals 로드 후 VictoryDay와 병합 (goal을 TodoItem으로 매핑)
     final goals = await _goalService.loadGoals();
 
+    print('=== Statistics Data Loading ===');
+    print('VictoryDays count: ${data.length}');
+    print('Goals count: ${goals.length}');
+
+    // VictoryDay 데이터 확인
+    data.forEach((date, victoryDay) {
+      print('VictoryDay $date: ${victoryDay.todos.length} todos');
+    });
+
+    // Goal 데이터 확인
+    goals.forEach((goal) {
+      print(
+        'Goal: ${goal.title} (${goal.startDate}) - Current: ${goal.currentAmount}, Target: ${goal.targetAmount}',
+      );
+    });
+
     // Goals를 날짜별로 그룹화
     final Map<String, List<TodoItem>> goalsByDate = {};
     for (final g in goals) {
@@ -48,15 +64,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       final extraGoalTodos = (goalsByDate[key] ?? [])
           .where((t) => !existingTexts.contains(t.text))
           .toList();
-      merged[key] = VictoryDay(
-        todos: [...vd.todos, ...extraGoalTodos],
-        note: vd.note,
-        date: vd.date,
-      );
+
+      // 할일이 있는 경우만 포함
+      if (vd.todos.isNotEmpty || extraGoalTodos.isNotEmpty) {
+        merged[key] = VictoryDay(
+          todos: [...vd.todos, ...extraGoalTodos],
+          note: vd.note,
+          date: vd.date,
+        );
+      }
     }
     // VictoryDay가 없고 goal만 있는 날짜도 추가
     for (final entry in goalsByDate.entries) {
-      if (!merged.containsKey(entry.key)) {
+      if (!merged.containsKey(entry.key) && entry.value.isNotEmpty) {
         final date = DateTime.parse(entry.key);
         merged[entry.key] = VictoryDay(
           todos: entry.value,
