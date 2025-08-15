@@ -1129,6 +1129,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
         title: const Row(
           children: [
             Icon(Icons.delete, color: Colors.red),

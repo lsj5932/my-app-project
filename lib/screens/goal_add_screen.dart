@@ -70,27 +70,6 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                     ),
                     child: Column(
                       children: [
-                        // 상단 우측 색상 선택 칩
-                        Row(
-                          children: [
-                            const Spacer(),
-                            GestureDetector(
-                              onTap: _showColorPicker,
-                              child: Container(
-                                width: 22,
-                                height: 22,
-                                decoration: BoxDecoration(
-                                  color: _selectedColor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         // 아이콘 선택 (상단)
                         GestureDetector(
                           onTap: _showIconPicker,
@@ -283,6 +262,35 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 24),
+
+                        // 색상 선택
+                        Row(
+                          children: [
+                            // 좌측: 제목
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.palette,
+                                  size: 18,
+                                  color: Colors.grey.shade700,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '색상 선택',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            // 우측: 컨트롤
+                            _buildColorSelector(),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -378,18 +386,20 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
       onTap: _showRepeatCycleDialog,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Text(
-          _repeatCycle,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _repeatCycle,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.black87,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right, color: Colors.grey.shade500, size: 16),
+          ],
         ),
       ),
     );
@@ -399,8 +409,8 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
     return GestureDetector(
       onTap: _showColorPicker,
       child: Container(
-        width: 32,
-        height: 32,
+        width: 24,
+        height: 24,
         decoration: BoxDecoration(
           color: _selectedColor,
           shape: BoxShape.circle,
@@ -416,18 +426,20 @@ class _GoalAddScreenState extends State<GoalAddScreen> {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Text(
-          displayText,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: value.isEmpty ? Colors.grey.shade500 : Colors.black87,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              displayText,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: value.isEmpty ? Colors.grey.shade500 : Colors.black87,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right, color: Colors.grey.shade500, size: 16),
+          ],
         ),
       ),
     );

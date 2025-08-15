@@ -27,7 +27,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 _buildSection('앱 정보', [
                   _buildInfoTile('앱 이름', 'WinDay', Icons.apps),
-                  _buildInfoTile('버전', '1.0.0', Icons.info),
+                  _buildInfoTile('버전', '1.1.0', Icons.info),
                   _buildInfoTile('개발자', 'WinDay Team', Icons.person),
                 ]),
                 const SizedBox(height: 24),
